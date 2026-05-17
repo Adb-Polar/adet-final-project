@@ -11,6 +11,13 @@ export function toTimeInputValue(date: Date = new Date()): string {
   return `${hours}:${minutes}`;
 }
 
+/** Earliest bookable calendar day: tomorrow (local time). */
+export function getMinBookingDate(now: Date = new Date()): string {
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  return toDateInputValue(tomorrow);
+}
+
 export function parseSessionDateTime(
   sessionDate: string,
   sessionTime?: string,
@@ -31,10 +38,12 @@ export function formatSessionTime(time: Date): string {
   return time.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 }
 
-export function isSessionInPast(
+export function isSessionBeforeMinBookingDay(
   sessionDate: string,
-  sessionTime?: string,
   now: Date = new Date(),
 ): boolean {
-  return parseSessionDateTime(sessionDate, sessionTime) < now;
+  return sessionDate < getMinBookingDate(now);
 }
+
+export const SESSION_DATE_TOO_SOON_MESSAGE =
+  "Please choose a date starting tomorrow or later.";

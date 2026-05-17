@@ -1,38 +1,28 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
-  isSessionInPast,
-  toDateInputValue,
-  toTimeInputValue,
+  getMinBookingDate,
+  isSessionBeforeMinBookingDay,
+  SESSION_DATE_TOO_SOON_MESSAGE,
 } from "@/lib/session-datetime";
 
 export function SessionRequestForm({ listingId }: { listingId: number }) {
   const router = useRouter();
-  const now = useMemo(() => new Date(), []);
-  const [sessionDate, setSessionDate] = useState(() => toDateInputValue(now));
-  const [sessionTime, setSessionTime] = useState(() => toTimeInputValue(now));
+  const [sessionDate, setSessionDate] = useState(() => getMinBookingDate());
+  const [sessionTime, setSessionTime] = useState("09:00");
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const minDate = toDateInputValue(now);
-  const minTime =
-    sessionDate === minDate ? toTimeInputValue(now) : undefined;
-
-  const handleDateChange = (value: string) => {
-    setSessionDate(value);
-    if (value === minDate && sessionTime < toTimeInputValue(now)) {
-      setSessionTime(toTimeInputValue(now));
-    }
-  };
+  const minDate = getMinBookingDate();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage("");
 
-    if (isSessionInPast(sessionDate, sessionTime)) {
-      setMessage("Session date and time must be in the future.");
+    if (isSessionBeforeMinBookingDay(sessionDate)) {
+      setMessage(SESSION_DATE_TOO_SOON_MESSAGE);
       return;
     }
 
@@ -68,6 +58,9 @@ export function SessionRequestForm({ listingId }: { listingId: number }) {
   return (
     <form onSubmit={handleSubmit} className="panel-surface space-y-4 p-5">
       <h3 className="font-semibold">Request a tutoring session</h3>
+      <p className="text-sm text-ink-muted">
+        Sessions must be scheduled for tomorrow or a later date.
+      </p>
       <div>
         <label htmlFor="sessionDate" className="mb-1 block text-sm font-medium">
           Preferred date
@@ -78,8 +71,8 @@ export function SessionRequestForm({ listingId }: { listingId: number }) {
           required
           min={minDate}
           value={sessionDate}
-          onChange={(e) => handleDateChange(e.target.value)}
-          className="w-full rounded-md bg-card px-3 py-2 ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand"
+          onChange={(e) => setSessionDate(e.target.value)}
+          className="input-field rounded-md py-2"
         />
       </div>
       <div>
@@ -90,10 +83,9 @@ export function SessionRequestForm({ listingId }: { listingId: number }) {
           id="sessionTime"
           type="time"
           required
-          min={minTime}
           value={sessionTime}
           onChange={(e) => setSessionTime(e.target.value)}
-          className="w-full rounded-md bg-card px-3 py-2 ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand"
+          className="input-field rounded-md py-2"
         />
       </div>
       {message && (

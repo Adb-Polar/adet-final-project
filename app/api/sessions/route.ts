@@ -1,7 +1,10 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/api-auth";
-import { isSessionInPast } from "@/lib/session-datetime";
+import {
+  isSessionBeforeMinBookingDay,
+  SESSION_DATE_TOO_SOON_MESSAGE,
+} from "@/lib/session-datetime";
 
 export async function GET() {
   const auth = await requireAuth(["student", "tutor", "admin"]);
@@ -55,9 +58,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (isSessionInPast(String(session_date), String(session_time))) {
+    if (isSessionBeforeMinBookingDay(String(session_date))) {
       return NextResponse.json(
-        { message: "Session date and time must be in the future" },
+        { message: SESSION_DATE_TOO_SOON_MESSAGE },
         { status: 400 },
       );
     }
