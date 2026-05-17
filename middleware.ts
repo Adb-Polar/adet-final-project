@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { SESSION_COOKIE } from "@/lib/auth-constants";
+
+const TUTOR_PREFIX = "/tutor";
+const ADMIN_PREFIX = "/admin";
+
+export function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const hasSession = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+
+  const isProtected =
+    pathname.startsWith(TUTOR_PREFIX) ||
+    pathname.startsWith(ADMIN_PREFIX) ||
+    pathname === "/sessions";
+
+  if (isProtected && !hasSession) {
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("from", pathname);
+    return NextResponse.redirect(loginUrl);
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/tutor/:path*", "/admin/:path*", "/sessions"],
+};
