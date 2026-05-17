@@ -1,21 +1,12 @@
 import type { SessionStatus } from "@prisma/client";
 import { formatSessionDate, formatSessionTime } from "@/lib/session-datetime";
+import { sessionStatusClassName } from "@/lib/session-status";
 
 type SessionBookingDetailsProps = {
   sessionDate: Date | null;
   sessionTime: Date | null;
   status: SessionStatus;
 };
-
-function statusClassName(status: SessionStatus): string {
-  if (status === "approved" || status === "completed") {
-    return "bg-green-100 text-green-800";
-  }
-  if (status === "cancelled") {
-    return "bg-red-100 text-red-800";
-  }
-  return "bg-yellow-100 text-yellow-800";
-}
 
 export function SessionBookingDetails({
   sessionDate,
@@ -41,7 +32,7 @@ export function SessionBookingDetails({
         <div>
           <p className="mb-1 text-sm font-medium">Status</p>
           <span
-            className={`inline-block rounded-full px-3 py-1 text-xs font-medium capitalize ${statusClassName(status)}`}
+            className={`inline-block rounded-full px-3 py-1 text-xs font-medium capitalize ${sessionStatusClassName(status)}`}
           >
             {status}
           </span>

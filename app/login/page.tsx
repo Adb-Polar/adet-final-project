@@ -42,7 +42,7 @@ export default function LoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center px-6 py-12">
       <div className="card-surface w-full max-w-md p-8">
         <div className="text-center">
-          <Link href="/" className="display-title text-2xl text-brand">
+          <Link href="/tutors" className="display-title text-2xl text-brand">
             Tutoroo
           </Link>
           <h2 className="mt-4 display-title text-xl">Sign in</h2>

@@ -17,7 +17,7 @@ export default async function TutorDashboardPage() {
     prisma.tutoring_sessions.findMany({
       where: { tutor_id: session.id },
       include: {
-        student: { select: { full_name: true } },
+        student: { select: { id: true, full_name: true } },
         listing: { select: { subject_name: true } },
       },
       orderBy: { created_at: "desc" },
@@ -89,7 +89,13 @@ export default async function TutorDashboardPage() {
                 <div>
                   <p className="font-medium">{s.listing.subject_name}</p>
                   <p className="text-sm text-ink-muted">
-                    Student: {s.student.full_name}
+                    Student:{" "}
+                    <Link
+                      href={`/students/profile/${s.student.id}`}
+                      className="text-brand hover:underline"
+                    >
+                      {s.student.full_name}
+                    </Link>
                     {s.session_date &&
                       ` · ${s.session_date.toLocaleDateString()}`}
                   </p>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -33,7 +34,7 @@ export default async function AdminPage() {
     }),
     prisma.tutoring_sessions.findMany({
       include: {
-        student: { select: { full_name: true } },
+        student: { select: { id: true, full_name: true } },
         tutor: { select: { full_name: true } },
         listing: { select: { subject_name: true } },
       },
@@ -103,7 +104,13 @@ export default async function AdminPage() {
               <div>
                 <p className="font-medium">{s.listing.subject_name}</p>
                 <p className="text-ink-muted">
-                  {s.student.full_name} → {s.tutor.full_name}
+                  <Link
+                    href={`/students/profile/${s.student.id}`}
+                    className="text-brand hover:underline"
+                  >
+                    {s.student.full_name}
+                  </Link>{" "}
+                  → {s.tutor.full_name}
                 </p>
               </div>
               <SessionStatusSelect sessionId={s.id} currentStatus={s.status} />

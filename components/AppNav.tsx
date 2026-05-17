@@ -9,7 +9,7 @@ export async function AppNav() {
   return (
     <header className="site-header sticky top-0 z-10">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
-        <Link href="/" className="display-title text-xl text-brand">
+        <Link href="/tutors" className="display-title text-xl text-brand">
           Tutoroo
         </Link>
 

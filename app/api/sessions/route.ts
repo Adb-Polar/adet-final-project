@@ -5,6 +5,11 @@ import {
   isSessionBeforeMinBookingDay,
   SESSION_DATE_TOO_SOON_MESSAGE,
 } from "@/lib/session-datetime";
+import {
+  ACTIVE_SESSION_STATUSES,
+  DUPLICATE_BOOKING_MESSAGE,
+  parseSessionTimeForDb,
+} from "@/lib/session-booking";
 
 export async function GET() {
   const auth = await requireAuth(["student", "tutor", "admin"]);
@@ -76,13 +81,28 @@ export async function POST(request: Request) {
       );
     }
 
+    const existingBooking = await prisma.tutoring_sessions.findFirst({
+      where: {
+        student_id: auth.session.id,
+        listing_id: listing.id,
+        status: { in: ACTIVE_SESSION_STATUSES },
+      },
+    });
+
+    if (existingBooking) {
+      return NextResponse.json(
+        { message: DUPLICATE_BOOKING_MESSAGE },
+        { status: 409 },
+      );
+    }
+
     const session = await prisma.tutoring_sessions.create({
       data: {
         student_id: auth.session.id,
         tutor_id: listing.tutor_id,
         listing_id: listing.id,
         session_date: new Date(session_date),
-        session_time: session_time ? new Date(`1970-01-01T${session_time}`) : null,
+        session_time: parseSessionTimeForDb(String(session_time)),
         status: "pending",
       },
       include: {
