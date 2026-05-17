@@ -10,10 +10,12 @@ const VALID_STATUSES: SessionStatus[] = [
   "cancelled",
 ];
 
+const STUDENT_CANCELLABLE: SessionStatus[] = ["pending", "approved"];
+
 type RouteContext = { params: Promise<{ id: string }> };
 
 export async function PATCH(request: Request, context: RouteContext) {
-  const auth = await requireAuth(["tutor", "admin"]);
+  const auth = await requireAuth(["tutor", "admin", "student"]);
   if (auth.error) return auth.error;
 
   try {
@@ -34,6 +36,33 @@ export async function PATCH(request: Request, context: RouteContext) {
 
     if (!existing) {
       return NextResponse.json({ message: "Session not found" }, { status: 404 });
+    }
+
+    if (auth.session.role === "student") {
+      if (existing.student_id !== auth.session.id) {
+        return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+      }
+
+      if (status !== "cancelled") {
+        return NextResponse.json(
+          { message: "Students can only cancel sessions" },
+          { status: 403 },
+        );
+      }
+
+      if (!STUDENT_CANCELLABLE.includes(existing.status)) {
+        return NextResponse.json(
+          { message: "This session can no longer be cancelled" },
+          { status: 400 },
+        );
+      }
+
+      const session = await prisma.tutoring_sessions.update({
+        where: { id: sessionId },
+        data: { status: "cancelled" },
+      });
+
+      return NextResponse.json({ session });
     }
 
     if (

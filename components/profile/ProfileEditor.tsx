@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { LogoutButton } from "@/components/LogoutButton";
 import { displayValue, getInitials } from "@/lib/profile";
 
 export type ProfileFieldKey =
@@ -125,8 +126,8 @@ export function ProfileEditor({
     roleLabel === "Tutor" ? "Tutoring details" : "Academic details";
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="mx-auto max-w-2xl space-y-5">
+      <section className="card-surface flex flex-wrap items-start justify-between gap-4 p-5">
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-xl bg-brand text-xl font-bold text-white">
             {getInitials(isEditing ? values.full_name : savedValues.full_name)}
@@ -134,18 +135,12 @@ export function ProfileEditor({
           <div>
             <h1 className="display-title text-3xl">{title}</h1>
             <p className="mt-1 text-ink-muted">{subtitle}</p>
-            <span className="badge-brand mt-2">
-              {roleLabel}
-            </span>
+            <span className="badge-brand mt-2">{roleLabel}</span>
           </div>
         </div>
 
         {!isEditing ? (
-          <button
-            type="button"
-            onClick={startEditing}
-            className="btn-primary"
-          >
+          <button type="button" onClick={startEditing} className="btn-primary">
             Edit profile
           </button>
         ) : (
@@ -153,75 +148,62 @@ export function ProfileEditor({
             Editing
           </span>
         )}
-      </div>
+      </section>
 
       {message && (
         <p
-          className={`rounded-lg px-4 py-3 text-sm ${
+          className={`card-surface px-4 py-3 text-sm ${
             message.includes("success")
-              ? "bg-brand-soft text-brand"
-              : "bg-red-50 text-red-600"
+              ? "text-brand"
+              : "text-red-600"
           }`}
         >
           {message}
         </p>
       )}
 
-      <form onSubmit={handleSave} className="space-y-6">
-        <section className="rounded-2xl border border-line overflow-hidden">
-          <div className="border-b border-line bg-brand-soft px-5 py-3">
-            <h2 className="text-sm font-semibold text-ink">
-              Account information
-            </h2>
-          </div>
-          <div className="divide-y divide-line">
-            <ProfileRow
-              label="Full name"
-              isEditing={isEditing}
-              rawValue={isEditing ? values.full_name : savedValues.full_name}
-              onChange={(v) => updateField("full_name", v)}
-              required
-            />
-            <ProfileRow
-              label="Email"
-              isEditing={false}
-              rawValue={savedValues.email}
-              readOnlyNote="Email cannot be changed"
-            />
-          </div>
-        </section>
+      <form onSubmit={handleSave} className="space-y-5">
+        <ProfileSection title="Account information">
+          <ProfileRow
+            label="Full name"
+            isEditing={isEditing}
+            rawValue={isEditing ? values.full_name : savedValues.full_name}
+            onChange={(v) => updateField("full_name", v)}
+            required
+          />
+          <ProfileRow
+            label="Email"
+            isEditing={false}
+            rawValue={savedValues.email}
+            readOnlyNote="Email cannot be changed"
+          />
+        </ProfileSection>
 
-        <section className="rounded-2xl border border-line overflow-hidden">
-          <div className="border-b border-line bg-brand-soft px-5 py-3">
-            <h2 className="text-sm font-semibold text-ink">
-              {detailsTitle}
-            </h2>
-          </div>
-          <div className="divide-y divide-line">
-            {fields.map((field) => (
-              <ProfileRow
-                key={field.key}
-                label={field.label}
-                isEditing={isEditing}
-                rawValue={
-                  isEditing
-                    ? (values[field.key as keyof ProfileValues] as string) ?? ""
-                    : (savedValues[field.key as keyof ProfileValues] as string) ?? ""
-                }
-                type={field.type}
-                onChange={(v) => updateField(field.key, v)}
-                placeholder={
-                  field.type === "textarea"
-                    ? "Add a short description…"
-                    : undefined
-                }
-              />
-            ))}
-          </div>
-        </section>
+        <ProfileSection title={detailsTitle}>
+          {fields.map((field) => (
+            <ProfileRow
+              key={field.key}
+              label={field.label}
+              isEditing={isEditing}
+              rawValue={
+                isEditing
+                  ? (values[field.key as keyof ProfileValues] as string) ?? ""
+                  : (savedValues[field.key as keyof ProfileValues] as string) ??
+                    ""
+              }
+              type={field.type}
+              onChange={(v) => updateField(field.key, v)}
+              placeholder={
+                field.type === "textarea"
+                  ? "Add a short description…"
+                  : undefined
+              }
+            />
+          ))}
+        </ProfileSection>
 
         {isEditing && (
-          <div className="flex flex-wrap gap-3">
+          <div className="card-surface flex flex-wrap gap-3 p-4">
             <button
               type="submit"
               disabled={loading}
@@ -240,7 +222,28 @@ export function ProfileEditor({
           </div>
         )}
       </form>
+
+      <section className="card-surface p-5">
+        <LogoutButton />
+      </section>
     </div>
+  );
+}
+
+function ProfileSection({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="card-surface overflow-hidden">
+      <div className="profile-card-header px-5 py-3">
+        <h2 className="text-sm font-semibold text-ink">{title}</h2>
+      </div>
+      <div className="divide-y divide-line">{children}</div>
+    </section>
   );
 }
 
@@ -268,14 +271,14 @@ function ProfileRow({
 
   return (
     <div className="px-5 py-4">
-      <p className="text-xs font-medium uppercase tracking-wide text-ink-muted mb-2">
+      <p className="mb-2 text-xs font-medium uppercase tracking-wide text-ink-muted">
         {label}
       </p>
       {!isEditing ? (
-        <div className="rounded-lg bg-brand-soft px-4 py-3 ring-1 ring-inset ring-line">
+        <div className="profile-field px-4 py-3">
           <p
             className={`text-sm leading-relaxed ${
-              isEmpty ? "text-ink-muted italic" : "text-ink"
+              isEmpty ? "italic text-ink-muted" : "text-ink"
             } ${type === "textarea" ? "whitespace-pre-wrap" : ""}`}
           >
             {text}

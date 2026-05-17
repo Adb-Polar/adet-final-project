@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getSession } from "@/lib/auth";
-import { LogoutButton } from "@/components/LogoutButton";
+import { NavLink } from "@/components/NavLink";
+import { UserAvatar } from "@/components/UserAvatar";
 
 export async function AppNav() {
   const session = await getSession();
@@ -17,45 +18,39 @@ export async function AppNav() {
             <>
               {session.role === "student" && (
                 <>
-                  <Link href="/tutors" className="nav-link">
-                    Find Tutors
-                  </Link>
-                  <Link href="/sessions" className="nav-link">
-                    My Sessions
-                  </Link>
-                  <Link href="/student/profile" className="nav-link">
+                  <NavLink href="/tutors">Find Tutors</NavLink>
+                  <NavLink href="/sessions">My Sessions</NavLink>
+                  <NavLink href="/student/profile" exact>
                     Profile
-                  </Link>
+                  </NavLink>
                 </>
               )}
               {session.role === "tutor" && (
                 <>
-                  <Link href="/tutor/dashboard" className="nav-link">
-                    Dashboard
-                  </Link>
-                  <Link href="/tutor/listings/new" className="nav-link">
-                    New Listing
-                  </Link>
-                  <Link href="/tutor/profile" className="nav-link">
+                  <NavLink href="/tutor/dashboard">Dashboard</NavLink>
+                  <NavLink href="/tutor/listings/new">New Listing</NavLink>
+                  <NavLink href="/tutor/profile" exact>
                     Profile
-                  </Link>
+                  </NavLink>
                 </>
               )}
               {session.role === "admin" && (
-                <Link href="/admin" className="nav-link">
-                  Admin
-                </Link>
+                <NavLink href="/admin">Admin</NavLink>
               )}
-              <span className="hidden text-ink-muted sm:inline">
-                {session.full_name}
-              </span>
-              <LogoutButton />
+              <UserAvatar
+                name={session.full_name}
+                href={
+                  session.role === "student"
+                    ? "/student/profile"
+                    : session.role === "tutor"
+                      ? "/tutor/profile"
+                      : "/admin"
+                }
+              />
             </>
           ) : (
             <>
-              <Link href="/login" className="nav-link">
-                Sign in
-              </Link>
+              <NavLink href="/login">Sign in</NavLink>
               <Link href="/register" className="btn-primary">
                 Register
               </Link>

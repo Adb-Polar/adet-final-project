@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/api-auth";
+import { isSessionInPast } from "@/lib/session-datetime";
 
 export async function GET() {
   const auth = await requireAuth(["student", "tutor", "admin"]);
@@ -47,9 +48,16 @@ export async function POST(request: Request) {
   try {
     const { listing_id, session_date, session_time } = await request.json();
 
-    if (!listing_id || !session_date) {
+    if (!listing_id || !session_date || !session_time) {
       return NextResponse.json(
-        { message: "Listing and session date are required" },
+        { message: "Listing, session date, and session time are required" },
+        { status: 400 },
+      );
+    }
+
+    if (isSessionInPast(String(session_date), String(session_time))) {
+      return NextResponse.json(
+        { message: "Session date and time must be in the future" },
         { status: 400 },
       );
     }

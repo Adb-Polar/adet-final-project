@@ -98,7 +98,7 @@ export default async function AdminPage() {
           {sessions.map((s) => (
             <div
               key={s.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-card p-3 text-sm"
             >
               <div>
                 <p className="font-medium">{s.listing.subject_name}</p>
@@ -134,7 +134,7 @@ function AdminSection({
   return (
     <section className="space-y-3">
       <h2 className="display-title text-xl">{title}</h2>
-      <div className="rounded-xl border border-line p-4">
+      <div className="panel-surface p-4">
         {children}
       </div>
     </section>

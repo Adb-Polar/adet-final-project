@@ -53,7 +53,7 @@ export default async function TutorDashboardPage() {
               return (
                 <div
                   key={listing.id}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4"
+                  className="panel-surface flex flex-wrap items-center justify-between gap-3 p-4"
                 >
                   <div>
                     <p className="font-medium">{data.subject_name}</p>
@@ -84,7 +84,7 @@ export default async function TutorDashboardPage() {
             {sessions.map((s) => (
               <div
                 key={s.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-4"
+                className="panel-surface flex flex-wrap items-center justify-between gap-3 p-4"
               >
                 <div>
                   <p className="font-medium">{s.listing.subject_name}</p>

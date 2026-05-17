@@ -1,19 +1,42 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import {
+  isSessionInPast,
+  toDateInputValue,
+  toTimeInputValue,
+} from "@/lib/session-datetime";
 
 export function SessionRequestForm({ listingId }: { listingId: number }) {
   const router = useRouter();
-  const [sessionDate, setSessionDate] = useState("");
-  const [sessionTime, setSessionTime] = useState("");
+  const now = useMemo(() => new Date(), []);
+  const [sessionDate, setSessionDate] = useState(() => toDateInputValue(now));
+  const [sessionTime, setSessionTime] = useState(() => toTimeInputValue(now));
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
+  const minDate = toDateInputValue(now);
+  const minTime =
+    sessionDate === minDate ? toTimeInputValue(now) : undefined;
+
+  const handleDateChange = (value: string) => {
+    setSessionDate(value);
+    if (value === minDate && sessionTime < toTimeInputValue(now)) {
+      setSessionTime(toTimeInputValue(now));
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setMessage("");
+
+    if (isSessionInPast(sessionDate, sessionTime)) {
+      setMessage("Session date and time must be in the future.");
+      return;
+    }
+
+    setLoading(true);
 
     try {
       const response = await fetch("/api/sessions", {
@@ -22,7 +45,7 @@ export function SessionRequestForm({ listingId }: { listingId: number }) {
         body: JSON.stringify({
           listing_id: listingId,
           session_date: sessionDate,
-          session_time: sessionTime || undefined,
+          session_time: sessionTime,
         }),
       });
 
@@ -43,31 +66,34 @@ export function SessionRequestForm({ listingId }: { listingId: number }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-line p-5">
+    <form onSubmit={handleSubmit} className="panel-surface space-y-4 p-5">
       <h3 className="font-semibold">Request a tutoring session</h3>
       <div>
-        <label htmlFor="sessionDate" className="block text-sm font-medium mb-1">
+        <label htmlFor="sessionDate" className="mb-1 block text-sm font-medium">
           Preferred date
         </label>
         <input
           id="sessionDate"
           type="date"
           required
+          min={minDate}
           value={sessionDate}
-          onChange={(e) => setSessionDate(e.target.value)}
-          className="w-full rounded-md py-2 px-3 ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand bg-card"
+          onChange={(e) => handleDateChange(e.target.value)}
+          className="w-full rounded-md bg-card px-3 py-2 ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand"
         />
       </div>
       <div>
-        <label htmlFor="sessionTime" className="block text-sm font-medium mb-1">
-          Preferred time (optional)
+        <label htmlFor="sessionTime" className="mb-1 block text-sm font-medium">
+          Preferred time
         </label>
         <input
           id="sessionTime"
           type="time"
+          required
+          min={minTime}
           value={sessionTime}
           onChange={(e) => setSessionTime(e.target.value)}
-          className="w-full rounded-md py-2 px-3 ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand bg-card"
+          className="w-full rounded-md bg-card px-3 py-2 ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand"
         />
       </div>
       {message && (

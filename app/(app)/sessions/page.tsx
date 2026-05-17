@@ -1,6 +1,11 @@
+import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
+import {
+  formatSessionDate,
+  formatSessionTime,
+} from "@/lib/session-datetime";
 
 export default async function StudentSessionsPage() {
   const session = await getSession();
@@ -11,8 +16,8 @@ export default async function StudentSessionsPage() {
   const sessions = await prisma.tutoring_sessions.findMany({
     where: { student_id: session.id },
     include: {
-      tutor: { select: { full_name: true } },
-      listing: { select: { subject_name: true, course_code: true } },
+      tutor: { select: { id: true, full_name: true } },
+      listing: { select: { id: true, subject_name: true, course_code: true } },
     },
     orderBy: { created_at: "desc" },
   });
@@ -31,20 +36,31 @@ export default async function StudentSessionsPage() {
       ) : (
         <div className="space-y-4">
           {sessions.map((s) => (
-            <article
+            <Link
               key={s.id}
-              className="card-surface p-5"
+              href={`/sessions/${s.id}`}
+              className="block card-surface p-5 transition-colors hover:border-brand"
             >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div className="min-w-0 flex-1 space-y-1">
                   <h2 className="font-semibold">{s.listing.subject_name}</h2>
                   <p className="text-sm text-ink-muted">
                     Tutor: {s.tutor.full_name}
                   </p>
+                  {s.session_date && (
+                    <p className="text-sm text-ink-muted">
+                      {formatSessionDate(s.session_date)}
+                      {s.session_time &&
+                        ` at ${formatSessionTime(s.session_time)}`}
+                    </p>
+                  )}
+                  <p className="text-xs capitalize text-ink-muted">
+                    Status: {s.status}
+                  </p>
                 </div>
                 <span
                   className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${
-                    s.status === "approved"
+                    s.status === "approved" || s.status === "completed"
                       ? "bg-green-100 text-green-800"
                       : s.status === "cancelled"
                         ? "bg-red-100 text-red-800"
@@ -54,12 +70,7 @@ export default async function StudentSessionsPage() {
                   {s.status}
                 </span>
               </div>
-              {s.session_date && (
-                <p className="mt-2 text-sm text-ink-muted">
-                  Date: {s.session_date.toLocaleDateString()}
-                </p>
-              )}
-            </article>
+            </Link>
           ))}
         </div>
       )}

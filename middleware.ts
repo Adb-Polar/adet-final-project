@@ -14,7 +14,8 @@ export function middleware(request: NextRequest) {
     pathname.startsWith(TUTOR_PREFIX) ||
     pathname.startsWith(STUDENT_PREFIX) ||
     pathname.startsWith(ADMIN_PREFIX) ||
-    pathname === "/sessions";
+    pathname === "/sessions" ||
+    pathname.startsWith("/sessions/");
 
   if (isProtected && !hasSession) {
     const loginUrl = new URL("/login", request.url);
@@ -26,5 +27,11 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/tutor/:path*", "/student/:path*", "/admin/:path*", "/sessions"],
+  matcher: [
+    "/tutor/:path*",
+    "/student/:path*",
+    "/admin/:path*",
+    "/sessions",
+    "/sessions/:path*",
+  ],
 };

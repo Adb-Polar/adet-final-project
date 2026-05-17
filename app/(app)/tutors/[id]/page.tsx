@@ -52,8 +52,21 @@ export default async function TutorListingPage({ params }: PageProps) {
       </div>
 
       <section className="card-surface p-5 space-y-3">
-        <h2 className="font-semibold text-lg">About the tutor</h2>
-        <p className="font-medium">{listing.tutor.full_name}</p>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-semibold text-lg">About the tutor</h2>
+          <Link
+            href={`/tutors/profile/${listing.tutor.id}`}
+            className="text-sm text-brand hover:underline"
+          >
+            View full profile →
+          </Link>
+        </div>
+        <Link
+          href={`/tutors/profile/${listing.tutor.id}`}
+          className="font-medium text-brand hover:underline"
+        >
+          {listing.tutor.full_name}
+        </Link>
         {profile?.course && (
           <p className="text-sm text-ink-muted">
             Course: {profile.course}
