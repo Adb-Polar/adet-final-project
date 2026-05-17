@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { SESSION_STATUS_FILTERS } from "@/lib/session-status";
 
-export function SessionStatusFilter() {
+export function SessionStatusFilter({
+  basePath = "/sessions",
+}: {
+  basePath?: string;
+}) {
   const searchParams = useSearchParams();
   const current = searchParams.get("status") ?? "all";
 
@@ -17,8 +21,8 @@ export function SessionStatusFilter() {
       {SESSION_STATUS_FILTERS.map((filter) => {
         const href =
           filter.value === "all"
-            ? "/sessions"
-            : `/sessions?status=${filter.value}`;
+            ? basePath
+            : `${basePath}?status=${filter.value}`;
         const active = current === filter.value;
 
         return (

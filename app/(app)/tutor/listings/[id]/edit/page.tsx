@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { serializeListing } from "@/lib/serialize";
 import { ListingForm } from "@/components/ListingForm";
+import { ListingDeleteButton } from "@/components/ListingDeleteButton";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -14,9 +16,14 @@ export default async function EditListingPage({ params }: PageProps) {
   const listingId = Number(id);
   if (Number.isNaN(listingId)) notFound();
 
-  const listing = await prisma.tutor_listings.findUnique({
-    where: { id: listingId },
-  });
+  const [listing, bookingCount] = await Promise.all([
+    prisma.tutor_listings.findUnique({
+      where: { id: listingId },
+    }),
+    prisma.tutoring_sessions.count({
+      where: { listing_id: listingId },
+    }),
+  ]);
 
   if (!listing || listing.tutor_id !== session.id) notFound();
 
@@ -29,6 +36,12 @@ export default async function EditListingPage({ params }: PageProps) {
         <p className="mt-2 text-ink-muted">
           Update your tutor listing details.
         </p>
+        <Link
+          href={`/tutor/listings/${listingId}/bookings`}
+          className="mt-3 inline-block text-sm text-brand hover:underline"
+        >
+          View all booked students →
+        </Link>
       </div>
       <ListingForm
         initial={{
@@ -40,6 +53,20 @@ export default async function EditListingPage({ params }: PageProps) {
           status: data.status,
         }}
       />
+
+      <section className="border-t border-line pt-6">
+        <h2 className="text-sm font-semibold text-ink">Danger zone</h2>
+        <p className="mt-1 text-sm text-ink-muted">
+          Permanently remove this listing from Tutoroo.
+        </p>
+        <div className="mt-4">
+          <ListingDeleteButton
+            listingId={listing.id}
+            listingName={data.subject_name}
+            bookingCount={bookingCount}
+          />
+        </div>
+      </section>
     </div>
   );
 }

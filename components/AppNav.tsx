@@ -28,6 +28,7 @@ export async function AppNav() {
               {session.role === "tutor" && (
                 <>
                   <NavLink href="/tutor/dashboard">Dashboard</NavLink>
+                  <NavLink href="/tutor/sessions">Sessions</NavLink>
                   <NavLink href="/tutor/listings/new">New Listing</NavLink>
                   <NavLink href="/tutor/profile" exact>
                     Profile

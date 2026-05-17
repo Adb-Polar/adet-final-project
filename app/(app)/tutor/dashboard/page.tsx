@@ -3,7 +3,6 @@ import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { serializeListing } from "@/lib/serialize";
-import { SessionStatusSelect } from "@/components/SessionStatusSelect";
 
 export default async function TutorDashboardPage() {
   const session = await getSession();
@@ -62,12 +61,20 @@ export default async function TutorDashboardPage() {
                       {data.rate_per_hour != null && ` · ₱${data.rate_per_hour}/hr`}
                     </p>
                   </div>
-                  <Link
-                    href={`/tutor/listings/${listing.id}/edit`}
-                    className="text-sm text-brand hover:underline"
-                  >
-                    Edit
-                  </Link>
+                  <div className="flex flex-wrap gap-3 text-sm">
+                    <Link
+                      href={`/tutor/listings/${listing.id}/bookings`}
+                      className="text-brand hover:underline"
+                    >
+                      Bookings
+                    </Link>
+                    <Link
+                      href={`/tutor/listings/${listing.id}/edit`}
+                      className="text-brand hover:underline"
+                    >
+                      Edit
+                    </Link>
+                  </div>
                 </div>
               );
             })}
@@ -76,35 +83,40 @@ export default async function TutorDashboardPage() {
       </section>
 
       <section className="space-y-4">
-        <h2 className="display-title text-xl">Recent session requests</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="display-title text-xl">Recent session requests</h2>
+          <Link
+            href="/tutor/sessions"
+            className="text-sm text-brand hover:underline"
+          >
+            View all sessions →
+          </Link>
+        </div>
         {sessions.length === 0 ? (
           <p className="text-ink-muted">No session requests yet.</p>
         ) : (
           <div className="space-y-3">
             {sessions.map((s) => (
-              <div
+              <Link
                 key={s.id}
-                className="panel-surface flex flex-wrap items-center justify-between gap-3 p-4"
+                href={`/tutor/sessions/${s.id}`}
+                className="panel-surface flex flex-wrap items-center justify-between gap-3 p-4 transition-colors hover:border-brand"
               >
                 <div>
                   <p className="font-medium">{s.listing.subject_name}</p>
                   <p className="text-sm text-ink-muted">
-                    Student:{" "}
-                    <Link
-                      href={`/students/profile/${s.student.id}`}
-                      className="text-brand hover:underline"
-                    >
-                      {s.student.full_name}
-                    </Link>
+                    Student: {s.student.full_name}
                     {s.session_date &&
                       ` · ${s.session_date.toLocaleDateString()}`}
                   </p>
+                  <p className="mt-1 text-xs text-brand">
+                    Open to manage all students on this listing
+                  </p>
                 </div>
-                <SessionStatusSelect
-                  sessionId={s.id}
-                  currentStatus={s.status}
-                />
-              </div>
+                <span className="rounded-full bg-brand-light px-3 py-1 text-xs font-medium capitalize text-brand">
+                  {s.status}
+                </span>
+              </Link>
             ))}
           </div>
         )}
