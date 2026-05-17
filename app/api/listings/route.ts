@@ -22,9 +22,7 @@ export async function GET(request: Request) {
                 { course_code: { contains: course } },
                 {
                   tutor: {
-                    tutor_profiles: {
-                      some: { course: { contains: course } },
-                    },
+                    tutor_profiles: { course: { contains: course } },
                   },
                 },
               ],

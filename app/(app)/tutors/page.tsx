@@ -21,9 +21,7 @@ export default async function TutorsPage({ searchParams }: PageProps) {
               { course_code: { contains: course } },
               {
                 tutor: {
-                  tutor_profiles: {
-                    some: { course: { contains: course } },
-                  },
+                  tutor_profiles: { course: { contains: course } },
                 },
               },
             ],
@@ -45,8 +43,8 @@ export default async function TutorsPage({ searchParams }: PageProps) {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">Find a Tutor</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">
+        <h1 className="display-title text-3xl">Find a Tutor</h1>
+        <p className="mt-2 text-ink-muted">
           Browse peer tutors by subject or course at Bicol University.
         </p>
       </div>
@@ -56,37 +54,37 @@ export default async function TutorsPage({ searchParams }: PageProps) {
       </Suspense>
 
       {listings.length === 0 ? (
-        <p className="text-center text-gray-500 py-12">
+        <p className="text-center text-ink-muted py-12">
           No tutors found. Try a different search.
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
           {listings.map((listing) => {
             const data = serializeListing(listing);
-            const profile = listing.tutor.tutor_profiles[0];
+            const profile = listing.tutor.tutor_profiles;
             return (
               <Link
                 key={listing.id}
                 href={`/tutors/${listing.id}`}
-                className="block rounded-xl border border-gray-200 dark:border-gray-800 p-5 hover:border-blue-500 transition-colors"
+                className="block card-surface p-5 hover:border-brand transition-colors"
               >
                 <h2 className="text-lg font-semibold">{data.subject_name}</h2>
                 {data.course_code && (
-                  <p className="text-sm text-blue-600 mt-1">{data.course_code}</p>
+                  <p className="text-sm text-brand mt-1">{data.course_code}</p>
                 )}
-                <p className="mt-2 text-sm text-gray-600 dark:text-gray-400 line-clamp-2">
+                <p className="mt-2 text-sm text-ink-muted line-clamp-2">
                   {data.description || "No description provided."}
                 </p>
                 <div className="mt-4 flex items-center justify-between text-sm">
                   <span className="font-medium">{listing.tutor.full_name}</span>
                   {data.rate_per_hour != null && (
-                    <span className="text-gray-500">
+                    <span className="text-ink-muted">
                       ₱{data.rate_per_hour}/hr
                     </span>
                   )}
                 </div>
                 {profile?.course && (
-                  <p className="mt-1 text-xs text-gray-500">{profile.course}</p>
+                  <p className="mt-1 text-xs text-ink-muted">{profile.course}</p>
                 )}
               </Link>
             );

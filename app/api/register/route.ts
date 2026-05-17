@@ -44,6 +44,10 @@ export async function POST(request: Request) {
       await prisma.tutor_profiles.create({
         data: { user_id: newUser.id },
       });
+    } else if (newUser.role === "student") {
+      await prisma.student_profiles.create({
+        data: { user_id: newUser.id },
+      });
     }
 
     return NextResponse.json(

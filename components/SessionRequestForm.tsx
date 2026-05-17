@@ -43,7 +43,7 @@ export function SessionRequestForm({ listingId }: { listingId: number }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-gray-200 dark:border-gray-800 p-5">
+    <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-line p-5">
       <h3 className="font-semibold">Request a tutoring session</h3>
       <div>
         <label htmlFor="sessionDate" className="block text-sm font-medium mb-1">
@@ -55,7 +55,7 @@ export function SessionRequestForm({ listingId }: { listingId: number }) {
           required
           value={sessionDate}
           onChange={(e) => setSessionDate(e.target.value)}
-          className="w-full rounded-md py-2 px-3 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-blue-600 bg-transparent"
+          className="w-full rounded-md py-2 px-3 ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand bg-card"
         />
       </div>
       <div>
@@ -67,12 +67,12 @@ export function SessionRequestForm({ listingId }: { listingId: number }) {
           type="time"
           value={sessionTime}
           onChange={(e) => setSessionTime(e.target.value)}
-          className="w-full rounded-md py-2 px-3 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-blue-600 bg-transparent"
+          className="w-full rounded-md py-2 px-3 ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand bg-card"
         />
       </div>
       {message && (
         <p
-          className={`text-sm ${message.includes("sent") ? "text-green-600" : "text-red-500"}`}
+          className={`text-sm ${message.includes("sent") ? "text-brand" : "text-red-500"}`}
         >
           {message}
         </p>
@@ -80,7 +80,7 @@ export function SessionRequestForm({ listingId }: { listingId: number }) {
       <button
         type="submit"
         disabled={loading}
-        className="w-full rounded-md bg-blue-600 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+        className="btn-primary w-full disabled:opacity-50"
       >
         {loading ? "Sending…" : "Request session"}
       </button>

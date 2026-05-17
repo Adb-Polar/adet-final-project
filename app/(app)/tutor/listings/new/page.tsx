@@ -4,8 +4,8 @@ export default function NewListingPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold">Create listing</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">
+        <h1 className="display-title text-3xl">Create listing</h1>
+        <p className="mt-2 text-ink-muted">
           Add a subject or course you can tutor.
         </p>
       </div>

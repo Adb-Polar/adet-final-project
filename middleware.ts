@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth-constants";
 
 const TUTOR_PREFIX = "/tutor";
+const STUDENT_PREFIX = "/student";
 const ADMIN_PREFIX = "/admin";
 
 export function middleware(request: NextRequest) {
@@ -11,6 +12,7 @@ export function middleware(request: NextRequest) {
 
   const isProtected =
     pathname.startsWith(TUTOR_PREFIX) ||
+    pathname.startsWith(STUDENT_PREFIX) ||
     pathname.startsWith(ADMIN_PREFIX) ||
     pathname === "/sessions";
 
@@ -24,5 +26,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/tutor/:path*", "/admin/:path*", "/sessions"],
+  matcher: ["/tutor/:path*", "/student/:path*", "/admin/:path*", "/sessions"],
 };

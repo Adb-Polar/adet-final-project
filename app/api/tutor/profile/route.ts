@@ -7,11 +7,22 @@ export async function GET() {
   if (auth.error) return auth.error;
 
   try {
-    const profile = await prisma.tutor_profiles.findUnique({
-      where: { user_id: auth.session.id },
+    const user = await prisma.users.findUnique({
+      where: { id: auth.session.id },
+      select: {
+        id: true,
+        full_name: true,
+        email: true,
+        tutor_profiles: true,
+      },
     });
 
-    return NextResponse.json({ profile });
+    return NextResponse.json({
+      user: user
+        ? { full_name: user.full_name, email: user.email }
+        : null,
+      profile: user?.tutor_profiles ?? null,
+    });
   } catch (error) {
     console.error("Get tutor profile error:", error);
     return NextResponse.json(
@@ -26,21 +37,42 @@ export async function PUT(request: Request) {
   if (auth.error) return auth.error;
 
   try {
-    const { bio, course, year_level, availability } = await request.json();
+    const body = await request.json();
+    const { full_name, bio, course, year_level, availability } = body;
+
+    if (full_name !== undefined && !String(full_name).trim()) {
+      return NextResponse.json(
+        { message: "Full name is required" },
+        { status: 400 },
+      );
+    }
+
+    const user = await prisma.users.update({
+      where: { id: auth.session.id },
+      data: {
+        ...(full_name !== undefined ? { full_name: String(full_name).trim() } : {}),
+      },
+      select: { full_name: true, email: true },
+    });
 
     const profile = await prisma.tutor_profiles.upsert({
       where: { user_id: auth.session.id },
-      update: { bio, course, year_level, availability },
+      update: {
+        bio: bio ?? null,
+        course: course ?? null,
+        year_level: year_level ?? null,
+        availability: availability ?? null,
+      },
       create: {
         user_id: auth.session.id,
-        bio,
-        course,
-        year_level,
-        availability,
+        bio: bio ?? null,
+        course: course ?? null,
+        year_level: year_level ?? null,
+        availability: availability ?? null,
       },
     });
 
-    return NextResponse.json({ profile });
+    return NextResponse.json({ user, profile });
   } catch (error) {
     console.error("Update tutor profile error:", error);
     return NextResponse.json(

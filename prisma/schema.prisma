@@ -17,7 +17,8 @@ model users {
   role          UserRole        @default(student)
   created_at    DateTime        @default(now()) @db.Timestamp(0)
 
-  tutor_profiles          tutor_profiles[]
+  student_profiles        student_profiles?
+  tutor_profiles          tutor_profiles?
   tutor_listings          tutor_listings[]
   tutoring_sessions_student tutoring_sessions[] @relation("student_sessions")
   tutoring_sessions_tutor   tutoring_sessions[] @relation("tutor_sessions")
@@ -31,9 +32,22 @@ enum UserRole {
   admin
 }
 
+model student_profiles {
+  id         Int      @id @default(autoincrement())
+  user_id    Int      @unique
+  bio        String?  @db.Text
+  course     String?  @db.VarChar(100)
+  year_level String?  @db.VarChar(50)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@map("student_profiles")
+}
+
 model tutor_profiles {
   id           Int      @id @default(autoincrement())
-  user_id      Int      @unique // One-to-one relationship with users
+  user_id      Int      @unique
   bio          String?  @db.Text
   course       String?  @db.VarChar(100)
   year_level   String?  @db.VarChar(50)

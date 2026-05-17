@@ -15,6 +15,7 @@ async function main() {
   await prisma.tutoring_sessions.deleteMany();
   await prisma.tutor_listings.deleteMany();
   await prisma.tutor_profiles.deleteMany();
+  await prisma.student_profiles.deleteMany();
   await prisma.users.deleteMany();
 
   const admin = await prisma.users.create({
@@ -26,18 +27,59 @@ async function main() {
     },
   });
 
-  const students = await Promise.all(
-    [
-      { full_name: "Juan Dela Cruz", email: "juan.delacruz@bu.edu.ph" },
-      { full_name: "Ana Reyes", email: "ana.reyes@bu.edu.ph" },
-      { full_name: "Mark Villanueva", email: "mark.villanueva@bu.edu.ph" },
-      { full_name: "Sofia Mendoza", email: "sofia.mendoza@bu.edu.ph" },
-    ].map((s) =>
-      prisma.users.create({
-        data: { ...s, password: passwordHash, role: "student" },
+  const studentData = [
+    {
+      full_name: "Juan Dela Cruz",
+      email: "juan.delacruz@bu.edu.ph",
+      profile: {
+        bio: "First-year engineering student looking for help in math and physics.",
+        course: "BS Civil Engineering",
+        year_level: "1st Year",
+      },
+    },
+    {
+      full_name: "Ana Reyes",
+      email: "ana.reyes@bu.edu.ph",
+      profile: {
+        bio: "Preparing for midterms in programming and technical writing.",
+        course: "BS Information Technology",
+        year_level: "2nd Year",
+      },
+    },
+    {
+      full_name: "Mark Villanueva",
+      email: "mark.villanueva@bu.edu.ph",
+      profile: {
+        bio: "Need support with accounting and business math subjects.",
+        course: "BS Accountancy",
+        year_level: "2nd Year",
+      },
+    },
+    {
+      full_name: "Sofia Mendoza",
+      email: "sofia.mendoza@bu.edu.ph",
+      profile: {
+        bio: "Interested in peer tutoring for communication and essay writing.",
+        course: "BA Communication",
+        year_level: "3rd Year",
+      },
+    },
+  ];
+
+  const students = [];
+  for (const s of studentData) {
+    students.push(
+      await prisma.users.create({
+        data: {
+          full_name: s.full_name,
+          email: s.email,
+          password: passwordHash,
+          role: "student",
+          student_profiles: { create: s.profile },
+        },
       }),
-    ),
-  );
+    );
+  }
 
   const tutorData = [
     {
@@ -267,6 +309,7 @@ async function main() {
   const counts = await Promise.all([
     prisma.users.count(),
     prisma.tutor_profiles.count(),
+    prisma.student_profiles.count(),
     prisma.tutor_listings.count(),
     prisma.tutoring_sessions.count(),
   ]);
@@ -275,8 +318,9 @@ async function main() {
   console.log("Counts:");
   console.log(`  users:              ${counts[0]}`);
   console.log(`  tutor_profiles:     ${counts[1]}`);
-  console.log(`  tutor_listings:     ${counts[2]}`);
-  console.log(`  tutoring_sessions:  ${counts[3]}`);
+  console.log(`  student_profiles:   ${counts[2]}`);
+  console.log(`  tutor_listings:     ${counts[3]}`);
+  console.log(`  tutoring_sessions:  ${counts[4]}`);
   console.log("\nDemo login (all accounts):");
   console.log(`  Password: ${DEMO_PASSWORD}`);
   console.log(`  Admin:   ${admin.email}`);

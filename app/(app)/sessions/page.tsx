@@ -20,25 +20,25 @@ export default async function StudentSessionsPage() {
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold">My Sessions</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">
+        <h1 className="display-title text-3xl">My Sessions</h1>
+        <p className="mt-2 text-ink-muted">
           Track your tutoring session requests.
         </p>
       </div>
 
       {sessions.length === 0 ? (
-        <p className="text-gray-500">You have not requested any sessions yet.</p>
+        <p className="text-ink-muted">You have not requested any sessions yet.</p>
       ) : (
         <div className="space-y-4">
           {sessions.map((s) => (
             <article
               key={s.id}
-              className="rounded-xl border border-gray-200 dark:border-gray-800 p-5"
+              className="card-surface p-5"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 className="font-semibold">{s.listing.subject_name}</h2>
-                  <p className="text-sm text-gray-600">
+                  <p className="text-sm text-ink-muted">
                     Tutor: {s.tutor.full_name}
                   </p>
                 </div>
@@ -55,7 +55,7 @@ export default async function StudentSessionsPage() {
                 </span>
               </div>
               {s.session_date && (
-                <p className="mt-2 text-sm text-gray-500">
+                <p className="mt-2 text-sm text-ink-muted">
                   Date: {s.session_date.toLocaleDateString()}
                 </p>
               )}

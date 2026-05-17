@@ -37,7 +37,7 @@ export function SessionStatusSelect({
       value={status}
       disabled={loading}
       onChange={(e) => handleChange(e.target.value)}
-      className="rounded-md py-1 px-2 text-sm ring-1 ring-inset ring-gray-300 bg-transparent capitalize"
+      className="rounded-md py-1 px-2 text-sm ring-1 ring-inset ring-line bg-card capitalize"
     >
       {STATUSES.map((s) => (
         <option key={s} value={s}>

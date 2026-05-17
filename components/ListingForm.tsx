@@ -67,7 +67,7 @@ export function ListingForm({ initial }: ListingFormProps) {
   };
 
   const inputClass =
-    "w-full rounded-md border-0 py-2 px-3 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-blue-600 bg-transparent";
+    "w-full rounded-md border-0 py-2 px-3 ring-1 ring-inset ring-line focus:ring-2 focus:ring-brand bg-card";
 
   return (
     <form onSubmit={handleSubmit} className="max-w-lg space-y-4">
@@ -125,7 +125,7 @@ export function ListingForm({ initial }: ListingFormProps) {
       <button
         type="submit"
         disabled={loading}
-        className="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 disabled:opacity-50"
+        className="btn-primary disabled:opacity-50"
       >
         {loading ? "Saving…" : isEdit ? "Update listing" : "Create listing"}
       </button>

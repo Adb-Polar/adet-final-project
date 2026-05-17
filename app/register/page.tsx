@@ -14,7 +14,7 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setMessage(""); // Clear previous messages
+    setMessage("");
 
     try {
       const response = await fetch("/api/register", {
@@ -34,7 +34,6 @@ export default function RegisterPage() {
 
       if (response.ok) {
         setMessage(data.message);
-        // Redirect to login page after successful registration
         router.push("/login");
       } else {
         setMessage(data.message || "Registration failed");
@@ -46,121 +45,100 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center px-6 py-12 lg:px-8 bg-background text-foreground">
-      <div className="sm:mx-auto sm:w-full sm:max-w-sm">
-        <h1 className="text-center text-3xl font-bold tracking-tight text-blue-600">
-          Tutoroo
-        </h1>
-        <h2 className="mt-6 text-center text-2xl font-bold leading-9 tracking-tight">
-          Create your account
-        </h2>
-        {message && (
-          <p className={`mt-4 text-center text-sm ${message.includes("failed") || message.includes("error") ? "text-red-500" : "text-green-500"}`}>
-            {message}
+    <div className="flex min-h-screen flex-col items-center justify-center px-6 py-12">
+      <div className="card-surface w-full max-w-md p-8">
+        <div className="text-center">
+          <Link href="/" className="display-title text-2xl text-brand">
+            Tutoroo
+          </Link>
+          <h2 className="mt-4 display-title text-xl">Create account</h2>
+          <p className="mt-1 text-sm text-ink-muted">
+            Join as a student or list yourself as a tutor.
           </p>
-        )}
-      </div>
-
-      <div className="mt-10 sm:mx-auto sm:w-full sm:max-w-sm">
-        <form className="space-y-6" onSubmit={handleSubmit}>
-          <div>
-            <label
-              htmlFor="fullName"
-              className="block text-sm font-medium leading-6"
+          {message && (
+            <p
+              className={`mt-4 text-sm ${
+                message.includes("failed") || message.includes("error")
+                  ? "text-red-600"
+                  : "text-brand"
+              }`}
             >
-              Full Name
+              {message}
+            </p>
+          )}
+        </div>
+
+        <form className="mt-8 space-y-5" onSubmit={handleSubmit}>
+          <div>
+            <label htmlFor="fullName" className="section-label">
+              Full name
             </label>
-            <div className="mt-2">
-              <input
-                id="fullName"
-                name="fullName"
-                type="text"
-                required
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 px-3 text-foreground shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 bg-transparent"
-              />
-            </div>
+            <input
+              id="fullName"
+              name="fullName"
+              type="text"
+              required
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              className="input-field mt-1.5"
+            />
           </div>
 
           <div>
-            <label
-              htmlFor="email"
-              className="block text-sm font-medium leading-6"
-            >
-              Email address
+            <label htmlFor="email" className="section-label">
+              Email
             </label>
-            <div className="mt-2">
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 px-3 text-foreground shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 bg-transparent"
-              />
-            </div>
+            <input
+              id="email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="input-field mt-1.5"
+            />
           </div>
 
           <div>
-            <label
-              htmlFor="password"
-              className="block text-sm font-medium leading-6"
-            >
+            <label htmlFor="password" className="section-label">
               Password
             </label>
-            <div className="mt-2">
-              <input
-                id="password"
-                name="password"
-                type="password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="block w-full rounded-md border-0 py-1.5 px-3 text-foreground shadow-sm ring-1 ring-inset ring-gray-300 placeholder:text-gray-400 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 bg-transparent"
-              />
-            </div>
+            <input
+              id="password"
+              name="password"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="input-field mt-1.5"
+            />
           </div>
 
           <div>
-            <label
-              htmlFor="role"
-              className="block text-sm font-medium leading-6"
-            >
+            <label htmlFor="role" className="section-label">
               Register as
             </label>
-            <div className="mt-2">
-              <select
-                id="role"
-                name="role"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="block w-full rounded-md border-0 py-2 px-3 text-foreground shadow-sm ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-inset focus:ring-blue-600 sm:text-sm sm:leading-6 bg-transparent"
-              >
-                <option value="student">Student</option>
-                <option value="tutor">Tutor</option>
-              </select>
-            </div>
+            <select
+              id="role"
+              name="role"
+              value={role}
+              onChange={(e) => setRole(e.target.value)}
+              className="input-field mt-1.5"
+            >
+              <option value="student">Student</option>
+              <option value="tutor">Tutor</option>
+            </select>
           </div>
 
-          <div>
-            <button
-              type="submit"
-              className="flex w-full justify-center rounded-md bg-blue-600 px-3 py-1.5 text-sm font-semibold leading-6 text-white shadow-sm hover:bg-blue-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 transition-colors"
-            >
-              Create account
-            </button>
-          </div>
+          <button type="submit" className="btn-primary w-full py-2.5">
+            Create account
+          </button>
         </form>
 
-        <p className="mt-10 text-center text-sm text-gray-500">
+        <p className="mt-8 text-center text-sm text-ink-muted">
           Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-semibold leading-6 text-blue-600 hover:text-blue-500"
-          >
+          <Link href="/login" className="link-brand">
             Sign in here
           </Link>
         </p>

@@ -45,8 +45,8 @@ export default async function AdminPage() {
   return (
     <div className="space-y-10">
       <div>
-        <h1 className="text-3xl font-bold">Admin Dashboard</h1>
-        <p className="mt-2 text-gray-600 dark:text-gray-400">
+        <h1 className="display-title text-3xl">Admin Dashboard</h1>
+        <p className="mt-2 text-ink-muted">
           Monitor users, listings, and tutoring sessions.
         </p>
       </div>
@@ -61,7 +61,7 @@ export default async function AdminPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-gray-200 dark:border-gray-800 text-left">
+              <tr className="border-b border-line text-left">
                 <th className="py-2 pr-4">Name</th>
                 <th className="py-2 pr-4">Email</th>
                 <th className="py-2">Role</th>
@@ -69,7 +69,7 @@ export default async function AdminPage() {
             </thead>
             <tbody>
               {users.map((u) => (
-                <tr key={u.id} className="border-b border-gray-100 dark:border-gray-900">
+                <tr key={u.id} className="border-b border-line">
                   <td className="py-2 pr-4">{u.full_name}</td>
                   <td className="py-2 pr-4">{u.email}</td>
                   <td className="py-2 capitalize">{u.role}</td>
@@ -87,7 +87,7 @@ export default async function AdminPage() {
               <span>
                 {l.subject_name} — {l.tutor.full_name}
               </span>
-              <span className="text-gray-500 capitalize">{l.status}</span>
+              <span className="text-ink-muted capitalize">{l.status}</span>
             </li>
           ))}
         </ul>
@@ -98,11 +98,11 @@ export default async function AdminPage() {
           {sessions.map((s) => (
             <div
               key={s.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-gray-200 dark:border-gray-800 p-3 text-sm"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line p-3 text-sm"
             >
               <div>
                 <p className="font-medium">{s.listing.subject_name}</p>
-                <p className="text-gray-500">
+                <p className="text-ink-muted">
                   {s.student.full_name} → {s.tutor.full_name}
                 </p>
               </div>
@@ -117,8 +117,8 @@ export default async function AdminPage() {
 
 function StatCard({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl border border-gray-200 dark:border-gray-800 p-5">
-      <p className="text-sm text-gray-500">{label}</p>
+    <div className="card-surface p-5">
+      <p className="text-sm text-ink-muted">{label}</p>
       <p className="mt-1 text-3xl font-bold">{value}</p>
     </div>
   );
@@ -133,8 +133,8 @@ function AdminSection({
 }) {
   return (
     <section className="space-y-3">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      <div className="rounded-xl border border-gray-200 dark:border-gray-800 p-4">
+      <h2 className="display-title text-xl">{title}</h2>
+      <div className="rounded-xl border border-line p-4">
         {children}
       </div>
     </section>

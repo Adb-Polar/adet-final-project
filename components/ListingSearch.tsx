@@ -21,10 +21,10 @@ export function ListingSearch() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="grid gap-4 rounded-xl border border-gray-200 dark:border-gray-800 p-4 sm:grid-cols-3"
+      className="card-surface grid gap-4 p-4 sm:grid-cols-3"
     >
       <div>
-        <label htmlFor="subject" className="block text-sm font-medium mb-1">
+        <label htmlFor="subject" className="section-label block mb-1">
           Subject
         </label>
         <input
@@ -32,11 +32,11 @@ export function ListingSearch() {
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
           placeholder="e.g. Calculus"
-          className="w-full rounded-md border-0 py-2 px-3 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-blue-600 bg-transparent"
+          className="input-field"
         />
       </div>
       <div>
-        <label htmlFor="course" className="block text-sm font-medium mb-1">
+        <label htmlFor="course" className="section-label block mb-1">
           Course code
         </label>
         <input
@@ -44,13 +44,13 @@ export function ListingSearch() {
           value={course}
           onChange={(e) => setCourse(e.target.value)}
           placeholder="e.g. MATH 101"
-          className="w-full rounded-md border-0 py-2 px-3 ring-1 ring-inset ring-gray-300 focus:ring-2 focus:ring-blue-600 bg-transparent"
+          className="input-field"
         />
       </div>
       <div className="flex items-end">
         <button
           type="submit"
-          className="w-full rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500"
+          className="btn-primary w-full"
         >
           Search
         </button>
