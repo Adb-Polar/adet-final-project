@@ -65,6 +65,10 @@ export async function PATCH(request: Request, context: RouteContext) {
       return NextResponse.json({ session });
     }
 
+    if (auth.session.role === "admin") {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
+
     if (
       auth.session.role === "tutor" &&
       existing.tutor_id !== auth.session.id

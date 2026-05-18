@@ -15,6 +15,8 @@ model users {
   email         String          @unique @db.VarChar(100)
   password      String          @db.VarChar(255)
   role          UserRole        @default(student)
+  status        UserStatus      @default(active)
+  suspended_until DateTime?     @db.Timestamp(0)
   created_at    DateTime        @default(now()) @db.Timestamp(0)
 
   student_profiles        student_profiles?
@@ -30,6 +32,12 @@ enum UserRole {
   student
   tutor
   admin
+}
+
+enum UserStatus {
+  active
+  suspended
+  deactivated
 }
 
 model student_profiles {
@@ -78,6 +86,7 @@ model tutor_listings {
 enum ListingStatus {
   active
   inactive
+  suspended
 }
 
 model tutoring_sessions {
