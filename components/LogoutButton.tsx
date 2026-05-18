@@ -1,23 +1,33 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-export function LogoutButton() {
+export default function LogoutButton() {
   const router = useRouter();
+  const [loading, setLoading] = useState(false);
 
   const handleLogout = async () => {
-    await fetch("/api/logout", { method: "POST" });
-    router.push("/");
-    router.refresh();
+    setLoading(true);
+    const res = await fetch("/api/logout", {
+      method: "POST",
+    });
+
+    if (res.ok) {
+      router.push("/login");
+    } else {
+      console.error("Logout failed");
+      setLoading(false);
+    }
   };
 
   return (
     <button
-      type="button"
       onClick={handleLogout}
-      className="btn-ghost w-full border-red-200 text-red-700 hover:bg-red-50"
+      disabled={loading}
+      className="btn-primary w-full bg-red-600 hover:bg-red-700 focus:ring-red-500"
     >
-      Log out
+      {loading ? "Logging out..." : "Logout"}
     </button>
   );
 }

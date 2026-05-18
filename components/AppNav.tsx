@@ -28,9 +28,7 @@ export async function AppNav() {
                 <>
                   <NavLink href="/tutors">Find Tutors</NavLink>
                   <NavLink href="/sessions">My Sessions</NavLink>
-                  <NavLink href="/student/profile" exact>
-                    Profile
-                  </NavLink>
+
                 </>
               )}
               {session.role === "tutor" && (
@@ -39,9 +37,7 @@ export async function AppNav() {
                   <NavLink href="/tutor/listings">My Listings</NavLink>
                   <NavLink href="/tutor/sessions">Sessions</NavLink>
                   <NavLink href="/tutor/listings/new">New Listing</NavLink>
-                  <NavLink href="/tutor/profile" exact>
-                    Profile
-                  </NavLink>
+
                 </>
               )}
               {session.role === "admin" && (
@@ -61,7 +57,7 @@ export async function AppNav() {
                     ? "/student/profile"
                     : session.role === "tutor"
                       ? "/tutor/profile"
-                      : "/admin"
+                      : "/admin/profile"
                 }
               />
             </>
