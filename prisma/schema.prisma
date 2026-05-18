@@ -111,4 +111,5 @@ enum SessionStatus {
   approved
   completed
   cancelled
+  suspended
 }

@@ -48,12 +48,23 @@ export async function PATCH(
       suspendedUntil = date;
     }
 
-    await prisma.users.update({
-      where: { id: userId },
-      data: {
-        status: status as UserStatus,
-        suspended_until: suspendedUntil,
-      },
+    await prisma.$transaction(async (tx) => {
+      await tx.users.update({
+        where: { id: userId },
+        data: {
+          status: status as UserStatus,
+          suspended_until: suspendedUntil,
+        },
+      });
+
+      // Cascade to listings if user is a tutor
+      if (targetUser.role === "tutor") {
+        const listingStatus = (status === "active") ? "active" : "suspended";
+        await tx.tutor_listings.updateMany({
+          where: { tutor_id: userId },
+          data: { status: listingStatus },
+        });
+      }
     });
 
     return NextResponse.json({ message: "User status updated successfully" });

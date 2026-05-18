@@ -15,7 +15,7 @@ export default async function TutorSessionsPage() {
     where: { tutor_id: auth.id },
     include: {
       student: { select: { id: true, full_name: true } },
-      listing: { select: { id: true, subject_name: true, course_code: true } },
+      listing: { select: { id: true, subject_name: true, course_code: true, status: true } },
     },
     orderBy: { created_at: "desc" },
   });
@@ -58,11 +58,25 @@ export default async function TutorSessionsPage() {
               <Link
                 key={s.id}
                 href={`/tutor/sessions/${s.id}`}
-                className="block card-surface p-5 transition-colors hover:border-brand"
+                className={`block card-surface p-5 transition-colors hover:border-brand ${
+                  s.status === 'suspended' ? 'border-amber-300 bg-amber-50/30' : ''
+                }`}
               >
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div className="min-w-0 flex-1 space-y-1">
-                    <h2 className="font-semibold">{s.listing.subject_name}</h2>
+                    <div className="flex items-center gap-2">
+                      <h2 className="font-semibold">{s.listing.subject_name}</h2>
+                      {s.status === 'suspended' && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                          Session Suspended
+                        </span>
+                      )}
+                      {s.listing.status === 'suspended' && (
+                        <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-amber-700">
+                          Listing Suspended
+                        </span>
+                      )}
+                    </div>
                     {s.listing.course_code && (
                       <p className="text-sm text-brand">{s.listing.course_code}</p>
                     )}

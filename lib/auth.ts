@@ -87,9 +87,23 @@ export async function verifySession(): Promise<SessionUser | null> {
     const now = new Date();
     if (user.suspended_until && user.suspended_until <= now) {
       // Auto-reactivate
-      await prisma.users.update({
-        where: { id: session.id },
-        data: { status: "active", suspended_until: null },
+      await prisma.$transaction(async (tx) => {
+        await tx.users.update({
+          where: { id: session.id },
+          data: { status: "active", suspended_until: null },
+        });
+
+        const userInfo = await tx.users.findUnique({
+          where: { id: session.id },
+          select: { role: true },
+        });
+
+        if (userInfo?.role === "tutor") {
+          await tx.tutor_listings.updateMany({
+            where: { tutor_id: session.id },
+            data: { status: "active" },
+          });
+        }
       });
     } else {
       await clearSessionCookie();

@@ -24,8 +24,22 @@ export default async function TutorDashboardPage() {
     }),
   ]);
 
+  const suspendedListings = listings.filter(l => l.status === 'suspended');
+
   return (
     <div className="space-y-10">
+      {suspendedListings.length > 0 && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-800 shadow-sm">
+          <div className="flex items-center gap-3">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-amber-100 text-lg">⚠️</span>
+            <div>
+              <p className="font-bold">Listings Suspended</p>
+              <p className="text-sm">One or more of your listings have been suspended by an administrator. These listings are hidden from students.</p>
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="display-title text-3xl">Tutor Dashboard</h1>
@@ -52,14 +66,24 @@ export default async function TutorDashboardPage() {
               return (
                 <div
                   key={listing.id}
-                  className="panel-surface flex flex-wrap items-center justify-between gap-3 p-4"
+                  className={`panel-surface flex flex-wrap items-center justify-between gap-3 p-4 transition-colors ${
+                    listing.status === 'suspended' ? 'border-amber-300 bg-amber-50/30' : ''
+                  }`}
                 >
                   <div>
                     <p className="font-medium">{data.subject_name}</p>
-                    <p className="text-sm text-ink-muted capitalize">
-                      {data.status}
-                      {data.rate_per_hour != null && ` · ₱${data.rate_per_hour}/hr`}
-                    </p>
+                    <div className="mt-1 flex items-center gap-2">
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
+                        listing.status === 'active' ? 'bg-green-100 text-green-700' : 
+                        listing.status === 'suspended' ? 'bg-amber-100 text-amber-700' :
+                        'bg-gray-100 text-gray-700'
+                      }`}>
+                        {listing.status}
+                      </span>
+                      {data.rate_per_hour != null && (
+                        <span className="text-sm text-ink-muted">· ₱{data.rate_per_hour}/hr</span>
+                      )}
+                    </div>
                   </div>
                   <div className="flex flex-wrap gap-3 text-sm">
                     <Link

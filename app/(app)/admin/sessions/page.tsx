@@ -5,6 +5,7 @@ import Link from "next/link";
 import { sessionStatusClassName, SESSION_STATUS_FILTERS } from "@/lib/session-status";
 import { formatSessionDate, formatSessionTime } from "@/lib/session-datetime";
 import type { SessionStatus } from "@prisma/client";
+import { SessionStatusActions } from "@/components/SessionStatusActions";
 
 type Props = {
   searchParams: Promise<{
@@ -20,7 +21,7 @@ export default async function AdminSessionsPage({ searchParams }: Props) {
   const { status, sort } = await searchParams;
 
   // Filter logic
-  const validStatuses = SESSION_STATUS_FILTERS.map(f => f.value);
+  const validStatuses = [...SESSION_STATUS_FILTERS.map(f => f.value), 'suspended'];
   const statusFilter = (status && validStatuses.includes(status as any) && status !== 'all')
     ? (status as SessionStatus)
     : undefined;
@@ -156,6 +157,7 @@ export default async function AdminSessionsPage({ searchParams }: Props) {
                 <th className="px-4 py-3 font-semibold">
                   <SortLink label="Created" field="created" />
                 </th>
+                <th className="px-4 py-3 font-semibold text-right text-ink">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-line">
@@ -182,12 +184,21 @@ export default async function AdminSessionsPage({ searchParams }: Props) {
                     )}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide ${sessionStatusClassName(s.status)}`}>
+                    <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wide ${s.status === 'suspended' ? 'bg-amber-100 text-amber-700' : sessionStatusClassName(s.status)}`}>
                       {s.status}
                     </span>
                   </td>
                   <td className="px-4 py-3 text-ink-muted text-xs">
                     {s.created_at.toLocaleDateString()}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="flex justify-end">
+                      <SessionStatusActions 
+                        sessionId={s.id} 
+                        currentStatus={s.status} 
+                        subjectName={s.listing.subject_name} 
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}

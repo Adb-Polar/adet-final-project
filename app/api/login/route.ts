@@ -30,9 +30,18 @@ export async function POST(request: Request) {
       const now = new Date();
       if (user.suspended_until && user.suspended_until <= now) {
         // Auto-reactivate if suspension expired
-        await prisma.users.update({
-          where: { id: user.id },
-          data: { status: "active", suspended_until: null },
+        await prisma.$transaction(async (tx) => {
+          await tx.users.update({
+            where: { id: user.id },
+            data: { status: "active", suspended_until: null },
+          });
+
+          if (user.role === "tutor") {
+            await tx.tutor_listings.updateMany({
+              where: { tutor_id: user.id },
+              data: { status: "active" },
+            });
+          }
         });
       } else {
         const dateStr = user.suspended_until 

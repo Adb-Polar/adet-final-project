@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { SessionStatus } from "@prisma/client";
-import { SessionStatusSelect } from "@/components/SessionStatusSelect";
+import { SessionStatusControls } from "@/components/SessionStatusControls";
 import {
   formatSessionDate,
   formatSessionTime,
@@ -69,7 +69,7 @@ export function TutorListingBookings({
                 Requested {booking.created_at.toLocaleDateString()}
               </p>
             </div>
-            <SessionStatusSelect
+            <SessionStatusControls
               sessionId={booking.id}
               currentStatus={booking.status}
             />
