@@ -1,3 +1,9 @@
+# Gemini work flow
+- Step 1 Create a plan first do not touch any files
+- Ask permision before editing codebase
+- edit codebase
+- do not use git 
+
 # Tutoroo — AI Project Guide
 
 This document provides a high-level map of the Tutoroo codebase to help AI agents understand the architecture and locate relevant files quickly.
@@ -12,7 +18,7 @@ Tutoroo is a peer-to-peer tutoring platform for Bicol University students. It al
 - **Database:** MariaDB/MySQL
 - **ORM:** Prisma
 - **Auth:** Custom JWT-based sessions (see `lib/auth.ts`)
-
+- **pnpm** Package manager
 ## 📂 Project Structure Map
 
 ### 🗺️ Routing & Pages (`app/`)

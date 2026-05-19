@@ -35,7 +35,7 @@ export function SessionStatusActions({ sessionId, currentStatus, subjectName }: 
       } else {
         router.refresh();
       }
-    } catch (err) {
+    } catch {
       alert("An error occurred. Please try again.");
     } finally {
       setIsPending(false);

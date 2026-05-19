@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { RegisterSchema } from "@/lib/validators/auth";
+import { z } from "zod";
+
+type FormErrors = {
+  [K in keyof z.infer<typeof RegisterSchema>]?: string[];
+};
 
 export default function RegisterPage() {
   const [fullName, setFullName] = useState("");
@@ -11,11 +17,27 @@ export default function RegisterPage() {
   const [role, setRole] = useState("student");
   const [showPassword, setShowPassword] = useState(false);
   const [message, setMessage] = useState("");
+  const [formErrors, setFormErrors] = useState({} as FormErrors);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setMessage("");
+    setFormErrors({});
+
+    const formData = {
+      full_name: fullName,
+      email,
+      password,
+      role,
+    };
+
+    const validation = RegisterSchema.safeParse(formData);
+
+    if (!validation.success) {
+      setFormErrors(validation.error.flatten().fieldErrors);
+      return;
+    }
 
     try {
       const response = await fetch("/api/register", {
@@ -23,12 +45,7 @@ export default function RegisterPage() {
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({
-          full_name: fullName,
-          email,
-          password,
-          role,
-        }),
+        body: JSON.stringify(validation.data), // Use validated data
       });
 
       const data = await response.json();
@@ -37,7 +54,11 @@ export default function RegisterPage() {
         setMessage(data.message);
         router.push("/login");
       } else {
-        setMessage(data.message || "Registration failed");
+        if (data.errors) {
+          setFormErrors(data.errors);
+        } else {
+          setMessage(data.message || "Registration failed");
+        }
       }
     } catch (error) {
       console.error("Registration error:", error);
@@ -83,6 +104,11 @@ export default function RegisterPage() {
               onChange={(e) => setFullName(e.target.value)}
               className="input-field mt-1.5"
             />
+            {formErrors.full_name && (
+              <p className="mt-1 text-sm text-red-600">
+                {formErrors.full_name[0]}
+              </p>
+            )}
           </div>
 
           <div>
@@ -99,6 +125,11 @@ export default function RegisterPage() {
               onChange={(e) => setEmail(e.target.value)}
               className="input-field mt-1.5"
             />
+            {formErrors.email && (
+              <p className="mt-1 text-sm text-red-600">
+                {formErrors.email[0]}
+              </p>
+            )}
           </div>
 
           <div>
@@ -158,6 +189,11 @@ export default function RegisterPage() {
                 )}
               </button>
             </div>
+            {formErrors.password && (
+              <p className="mt-1 text-sm text-red-600">
+                {formErrors.password[0]}
+              </p>
+            )}
           </div>
 
           <div>
@@ -174,6 +210,11 @@ export default function RegisterPage() {
               <option value="student">Student</option>
               <option value="tutor">Tutor</option>
             </select>
+            {formErrors.role && (
+              <p className="mt-1 text-sm text-red-600">
+                {formErrors.role[0]}
+              </p>
+            )}
           </div>
 
           <button type="submit" className="btn-primary w-full py-2.5">

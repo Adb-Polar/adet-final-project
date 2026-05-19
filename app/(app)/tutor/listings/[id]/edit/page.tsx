@@ -50,6 +50,9 @@ export default async function EditListingPage({ params }: PageProps) {
           course_code: data.course_code,
           description: data.description,
           rate_per_hour: data.rate_per_hour,
+          available_days: data.available_days,
+          start_time: data.start_time,
+          end_time: data.end_time,
           status: data.status,
         }}
       />

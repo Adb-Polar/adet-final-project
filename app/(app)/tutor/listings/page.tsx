@@ -3,6 +3,7 @@ import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { serializeListing } from "@/lib/serialize";
+import { format } from "date-fns";
 
 export default async function TutorListingsPage() {
   const session = await getSession();
@@ -74,6 +75,21 @@ export default async function TutorListingsPage() {
                   <p className="line-clamp-2 text-sm text-ink-muted">
                     {data.description || "No description provided."}
                   </p>
+                  {data.available_days && (
+                    <div className="flex flex-wrap gap-1 text-ink-muted">
+                      <span className="text-sm">Available:</span>
+                      {data.available_days.split(',').map((day, index) => (
+                        <span key={index} className="rounded-full bg-brand-light px-2 py-0.5 text-xs font-medium text-brand-800">
+                          {day.trim()}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {(data.start_time instanceof Date && data.end_time instanceof Date) && (
+                    <p className="text-sm text-ink">
+                      Time: <span className="font-medium">{format(data.start_time, "hh:mm a")} - {format(data.end_time, "hh:mm a")}</span>
+                    </p>
+                  )}
                   <div className="flex items-center gap-4 pt-1">
                     {data.rate_per_hour != null && (
                       <p className="text-sm font-medium text-ink">

@@ -8,11 +8,14 @@ type Props = {
   userId: number;
   currentStatus: UserStatus;
   userName: string;
+  currentAdminId: number;
 };
 
-export function UserStatusActions({ userId, currentStatus, userName }: Props) {
+export function UserStatusActions({ userId, currentStatus, userName, currentAdminId }: Props) {
   const [isPending, setIsPending] = useState(false);
   const router = useRouter();
+
+  const isSelf = userId === currentAdminId;
 
   const updateStatus = async (status: UserStatus, days?: number) => {
     const confirmMsg = status === "deactivated" 
@@ -37,7 +40,7 @@ export function UserStatusActions({ userId, currentStatus, userName }: Props) {
       } else {
         router.refresh();
       }
-    } catch (err) {
+    } catch {
       alert("An error occurred. Please try again.");
     } finally {
       setIsPending(false);
@@ -66,7 +69,7 @@ export function UserStatusActions({ userId, currentStatus, userName }: Props) {
           Activate
         </button>
       )}
-      {currentStatus === "active" && (
+      {currentStatus === "active" && !isSelf && (
         <>
           <button
             onClick={handleSuspend}
@@ -84,7 +87,7 @@ export function UserStatusActions({ userId, currentStatus, userName }: Props) {
           </button>
         </>
       )}
-      {currentStatus === "suspended" && (
+      {currentStatus === "suspended" && !isSelf && (
         <button
           onClick={() => updateStatus("deactivated")}
           disabled={isPending}

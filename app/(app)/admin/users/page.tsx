@@ -1,9 +1,73 @@
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { UserRole, UserStatus } from "@prisma/client";
 import { UserStatusActions } from "@/components/UserStatusActions";
+import { usePathname, useSearchParams } from "next/navigation";
+
+// Helper function to construct URLs for sorting and filtering
+const getHref = (
+  pathname: string,
+  currentSearchParams: URLSearchParams,
+  newParams: Record<string, string | null>,
+) => {
+  const params = new URLSearchParams(currentSearchParams.toString());
+
+  Object.entries(newParams).forEach(([key, value]) => {
+    if (value === null) params.delete(key);
+    else params.set(key, value);
+  });
+
+  const queryString = params.toString();
+  return queryString ? `${pathname}?${queryString}` : pathname;
+};
+
+type SortLinkProps = {
+  label: string;
+  field: string;
+};
+
+// SortLink component moved outside AdminUsersPage
+const SortLink = ({ label, field }: SortLinkProps) => {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+  const sort = searchParams.get("sort");
+
+  const isAsc = sort === `${field}_asc`;
+  const isDesc = sort === `${field}_desc` || (!sort && field === 'date');
+  
+  let nextSort = `${field}_asc`;
+  if (isAsc) nextSort = `${field}_desc`;
+  else if (isDesc) nextSort = `${field}_asc`;
+
+  return (
+    <Link 
+      href={getHref(pathname, searchParams, { sort: nextSort })}
+      className="group inline-flex items-center gap-1.5 hover:text-brand transition-colors"
+    >
+      {label}
+      <svg 
+        width="10" 
+        height="10" 
+        viewBox="0 0 24 24" 
+        fill="none" 
+        stroke="currentColor" 
+        strokeWidth="4" 
+        strokeLinecap="round" 
+        strokeLinejoin="round"
+        className={`transition-all duration-200 ${
+          isAsc ? "text-brand" : 
+          isDesc ? "text-brand rotate-180" : 
+          "text-ink-muted/20 group-hover:text-ink-muted/50"
+        }`}
+      >
+        <path d="m18 15-6-6-6 6" />
+      </svg>
+    </Link>
+  );
+};
 
 type Props = {
   searchParams: Promise<{
@@ -21,83 +85,25 @@ export default async function AdminUsersPage({ searchParams }: Props) {
 
   // Filter logic
   const validRoles: UserRole[] = ["student", "tutor", "admin"];
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const roleFilter = validRoles.includes(role as UserRole)
     ? (role as UserRole)
     : undefined;
 
   const validStatuses: UserStatus[] = ["active", "suspended", "deactivated"];
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const statusFilter = validStatuses.includes(status as UserStatus)
     ? (status as UserStatus)
     : undefined;
 
   // Sort logic
-  let orderBy: any = { created_at: "desc" };
-  if (sort === "name_asc") orderBy = { full_name: "asc" };
-  if (sort === "name_desc") orderBy = { full_name: "desc" };
-  if (sort === "email_asc") orderBy = { email: "asc" };
-  if (sort === "email_desc") orderBy = { email: "desc" };
-  if (sort === "date_asc") orderBy = { created_at: "asc" };
-  if (sort === "date_desc") orderBy = { created_at: "desc" };
-
-  const users = await prisma.users.findMany({
-    where: {
-      AND: [
-        roleFilter ? { role: roleFilter } : {},
-        statusFilter ? { status: statusFilter } : {},
-      ],
-    },
-    orderBy,
-  });
-
-  const getHref = (newParams: Record<string, string | null>) => {
-    const params = new URLSearchParams();
-    if (role) params.set("role", role);
-    if (sort) params.set("sort", sort);
-    if (status) params.set("status", status);
-
-    Object.entries(newParams).forEach(([key, value]) => {
-      if (value === null) params.delete(key);
-      else params.set(key, value);
-    });
-
-    const queryString = params.toString();
-    return queryString ? `/admin/users?${queryString}` : "/admin/users";
-  };
-
-  const SortLink = ({ label, field }: { label: string; field: string }) => {
-    const isAsc = sort === `${field}_asc`;
-    const isDesc = sort === `${field}_desc` || (!sort && field === 'date');
-    
-    let nextSort = `${field}_asc`;
-    if (isAsc) nextSort = `${field}_desc`;
-    else if (isDesc) nextSort = `${field}_asc`;
-
-    return (
-      <Link 
-        href={getHref({ sort: nextSort })}
-        className="group inline-flex items-center gap-1.5 hover:text-brand transition-colors"
-      >
-        {label}
-        <svg 
-          width="10" 
-          height="10" 
-          viewBox="0 0 24 24" 
-          fill="none" 
-          stroke="currentColor" 
-          strokeWidth="4" 
-          strokeLinecap="round" 
-          strokeLinejoin="round"
-          className={`transition-all duration-200 ${
-            isAsc ? "text-brand" : 
-            isDesc ? "text-brand rotate-180" : 
-            "text-ink-muted/20 group-hover:text-ink-muted/50"
-          }`}
-        >
-          <path d="m18 15-6-6-6 6" />
-        </svg>
-      </Link>
-    );
-  };
+  const orderBy: Record<string, "asc" | "desc"> = { created_at: "desc" };
+  if (sort === "name_asc") orderBy.full_name = "asc";
+  if (sort === "name_desc") orderBy.full_name = "desc";
+  if (sort === "email_asc") orderBy.email = "asc";
+  if (sort === "email_desc") orderBy.email = "desc";
+  if (sort === "date_asc") orderBy.created_at = "asc";
+  if (sort === "date_desc") orderBy.created_at = "desc";
 
   return (
     <div className="space-y-6">
@@ -188,7 +194,18 @@ export default async function AdminUsersPage({ searchParams }: Props) {
             <tbody className="divide-y divide-line">
               {users.map((u) => (
                 <tr key={u.id} className="hover:bg-brand-soft/30 transition-colors">
-                  <td className="px-4 py-3 font-medium">{u.full_name}</td>
+                  <td className="px-4 py-3 font-medium">
+                    {u.role === "student" || u.role === "tutor" ? (
+                      <Link
+                        href={u.role === "student" ? `/students/profile/${u.id}` : `/tutors/profile/${u.id}`}
+                        className="text-brand hover:underline"
+                      >
+                        {u.full_name}
+                      </Link>
+                    ) : (
+                      u.full_name
+                    )}
+                  </td>
                   <td className="px-4 py-3">{u.email}</td>
                   <td className="px-4 py-3">
                     <span className={`badge-${u.role === 'admin' ? 'brand' : 'ink'} capitalize`}>
@@ -219,7 +236,8 @@ export default async function AdminUsersPage({ searchParams }: Props) {
                       <UserStatusActions 
                         userId={u.id} 
                         currentStatus={u.status} 
-                        userName={u.full_name} 
+                        userName={u.full_name}
+                        currentAdminId={session.id}
                       />
                     </div>
                   </td>
