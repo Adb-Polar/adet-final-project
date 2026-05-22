@@ -2,7 +2,7 @@ import { PrismaClient } from "@prisma/client";
 import { PrismaMariaDb } from "@prisma/adapter-mariadb";
 
 declare global {
-  // eslint-disable-next-line no-var
+
   var prisma: PrismaClient | undefined;
 }
 

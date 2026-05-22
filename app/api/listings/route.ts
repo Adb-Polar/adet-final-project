@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/api-auth";
 import { serializeListing } from "@/lib/serialize";
+import { ListingSchema } from "@/lib/validators/listing";
 
 export async function GET(request: Request) {
   try {
@@ -62,15 +63,20 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const { subject_name, course_code, description, rate_per_hour, status } =
-      body;
+    const validation = ListingSchema.safeParse(body);
 
-    if (!subject_name) {
+    if (!validation.success) {
       return NextResponse.json(
-        { message: "Subject name is required" },
+        { message: "Validation failed", errors: validation.error.flatten().fieldErrors },
         { status: 400 },
       );
     }
+
+    const { subject_name, course_code, description, rate_per_hour, available_days, start_time, end_time } = validation.data;
+
+    const dummyDate = '1970-01-01T'; // Use a fixed dummy date
+    const formattedStartTime = new Date(`${dummyDate}${start_time}:00Z`);
+    const formattedEndTime = new Date(`${dummyDate}${end_time}:00Z`);
 
     const listing = await prisma.tutor_listings.create({
       data: {
@@ -78,8 +84,11 @@ export async function POST(request: Request) {
         subject_name,
         course_code: course_code || null,
         description: description || null,
-        rate_per_hour: rate_per_hour != null ? rate_per_hour : null,
-        status: status === "inactive" ? "inactive" : "active",
+        rate_per_hour: rate_per_hour,
+        available_days,
+        start_time: formattedStartTime,
+        end_time: formattedEndTime,
+        status: "active", // New listings are active by default
       },
     });
 

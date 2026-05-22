@@ -11,7 +11,8 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "postinstall": "prisma generate",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "test": "tsx --test tests/1-auth.test.ts && tsx --test tests/2-listings.test.ts && tsx --test tests/3-session-booking.test.ts && tsx --test tests/4-session-status.test.ts && tsx --test tests/5-session-proof.test.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -20,12 +21,14 @@
     "@prisma/adapter-mariadb": "^7.8.0",
     "@prisma/client": "^7.8.0",
     "bcryptjs": "^3.0.3",
+    "date-fns": "^4.2.1",
     "dotenv": "^17.4.2",
     "mariadb": "^3.5.2",
     "next": "16.2.6",
     "prisma": "^7.8.0",
     "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "react-dom": "19.2.4",
+    "zod": "^4.4.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

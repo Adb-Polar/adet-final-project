@@ -5,7 +5,9 @@ export default function Home() {
     <div className="flex min-h-screen flex-col">
       <header className="site-header">
         <div className="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
-          <span className="display-title text-xl text-brand">Tutoroo</span>
+          <Link href="/tutors" className="display-title text-xl text-brand">
+            Tutoroo
+          </Link>
           <div className="flex items-center gap-4 text-sm font-medium">
             <Link href="/login" className="nav-link">
               Sign in

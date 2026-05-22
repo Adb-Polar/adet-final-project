@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { serializeListing } from "@/lib/serialize";
+import { ACTIVE_SESSION_STATUSES } from "@/lib/session-booking";
 import { SessionRequestForm } from "@/components/SessionRequestForm";
 
 type PageProps = { params: Promise<{ id: string }> };
@@ -32,6 +33,18 @@ export default async function TutorListingPage({ params }: PageProps) {
   const data = serializeListing(listing);
   const profile = listing.tutor.tutor_profiles;
   const session = await getSession();
+
+  const existingBooking =
+    session?.role === "student"
+      ? await prisma.tutoring_sessions.findFirst({
+          where: {
+            student_id: session.id,
+            listing_id: listing.id,
+            status: { in: ACTIVE_SESSION_STATUSES },
+          },
+          select: { id: true, status: true },
+        })
+      : null;
 
   return (
     <div className="max-w-3xl space-y-8">
@@ -91,7 +104,24 @@ export default async function TutorListingPage({ params }: PageProps) {
       )}
 
       {session?.role === "student" ? (
-        <SessionRequestForm listingId={listing.id} />
+        existingBooking ? (
+          <div className="panel-surface space-y-3 p-5">
+            <h3 className="font-semibold">Request a tutoring session</h3>
+            <p className="text-sm text-ink-muted">
+              You already have a {existingBooking.status} booking for this
+              listing. You cannot book it again until that session is completed
+              or cancelled.
+            </p>
+            <Link
+              href={`/sessions/${existingBooking.id}`}
+              className="inline-block text-sm text-brand hover:underline"
+            >
+              View your booking →
+            </Link>
+          </div>
+        ) : (
+          <SessionRequestForm listingId={listing.id} />
+        )
       ) : session ? (
         <p className="text-sm text-ink-muted">
           Only students can request tutoring sessions.

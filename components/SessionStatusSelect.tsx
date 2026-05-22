@@ -32,6 +32,14 @@ export function SessionStatusSelect({
     }
   };
 
+  if (currentStatus === "suspended") {
+    return (
+      <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-bold uppercase tracking-wider text-amber-700">
+        Suspended
+      </span>
+    );
+  }
+
   return (
     <select
       value={status}

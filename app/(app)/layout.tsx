@@ -1,10 +1,15 @@
 import { AppNav } from "@/components/AppNav";
+import { verifySession } from "@/lib/auth";
+import { redirect } from "next/navigation";
 
-export default function AppLayout({
+export default async function AppLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const session = await verifySession();
+  if (!session) redirect("/login");
+
   return (
     <>
       <AppNav />
