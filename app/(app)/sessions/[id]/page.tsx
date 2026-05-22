@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { serializeListing } from "@/lib/serialize";
 import { SessionBookingDetails } from "@/components/SessionBookingDetails";
 import { SessionCancelButton } from "@/components/SessionCancelButton";
+import { SessionProof } from "@/components/SessionProof";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -117,6 +118,15 @@ export default async function SessionDetailPage({ params }: PageProps) {
         sessionTime={booking.session_time}
         status={booking.status}
       />
+
+      {(booking.status === "approved" || booking.status === "completed") && (
+        <SessionProof
+          sessionId={booking.id}
+          readOnly={true}
+          initialNotes={booking.proof_notes}
+          initialImage={booking.proof_image}
+        />
+      )}
 
       {canCancel ? (
         <section className="panel-surface p-5">

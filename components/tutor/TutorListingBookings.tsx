@@ -47,7 +47,7 @@ export function TutorListingBookings({
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <Link
-                  href={`/students/profile/${booking.student.id}`}
+                  href={`/tutor/sessions/${booking.id}/info`}
                   className="font-medium text-brand hover:underline"
                 >
                   {booking.student.full_name}
@@ -68,6 +68,17 @@ export function TutorListingBookings({
               <p className="text-xs text-ink-muted">
                 Requested {booking.created_at.toLocaleDateString()}
               </p>
+              <div className="pt-1">
+                <Link
+                  href={`/tutor/sessions/${booking.id}/info`}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:text-brand-hover hover:underline"
+                >
+                  View Session Info & Proceedings
+                  <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                  </svg>
+                </Link>
+              </div>
             </div>
             <SessionStatusControls
               sessionId={booking.id}

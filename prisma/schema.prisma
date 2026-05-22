@@ -100,6 +100,8 @@ model tutoring_sessions {
   session_date DateTime? @db.Date
   session_time DateTime? @db.Time(0)
   status      SessionStatus @default(pending)
+  proof_image String?  @db.LongText
+  proof_notes String?  @db.Text
   created_at  DateTime @default(now()) @db.Timestamp(0)
 
   student users @relation("student_sessions", fields: [student_id], references: [id], onDelete: Cascade)
