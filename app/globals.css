@@ -116,6 +116,10 @@ body {
     @apply inline-block rounded-full bg-brand-light px-2.5 py-0.5 text-xs font-medium text-brand;
   }
 
+  .badge-ink {
+    @apply inline-block rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-ink-muted;
+  }
+
   .section-label {
     @apply text-xs font-semibold uppercase tracking-wider text-ink-muted;
   }

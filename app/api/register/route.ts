@@ -1,22 +1,21 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import type { UserRole } from "@prisma/client";
 import prisma from "@/lib/prisma";
-
-const VALID_ROLES: UserRole[] = ["student", "tutor"];
+import { RegisterSchema } from "@/lib/validators/auth";
 
 export async function POST(request: Request) {
   try {
-    const { full_name, email, password, role } = await request.json();
+    const body = await request.json();
+    const validation = RegisterSchema.safeParse(body);
 
-    if (!full_name || !email || !password) {
+    if (!validation.success) {
       return NextResponse.json(
-        { message: "Missing required fields" },
+        { message: "Validation failed", errors: validation.error.flatten().fieldErrors },
         { status: 400 },
       );
     }
 
-    const userRole: UserRole = VALID_ROLES.includes(role) ? role : "student";
+    const { full_name, email, password, role } = validation.data;
 
     const existingUser = await prisma.users.findUnique({
       where: { email },
@@ -36,7 +35,7 @@ export async function POST(request: Request) {
         full_name,
         email,
         password: hashedPassword,
-        role: userRole,
+        role: role,
       },
     });
 

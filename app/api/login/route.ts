@@ -25,6 +25,40 @@ export async function POST(request: Request) {
       );
     }
 
+    // Check account status
+    if (user.status === "suspended") {
+      const now = new Date();
+      if (user.suspended_until && user.suspended_until <= now) {
+        // Auto-reactivate if suspension expired
+        await prisma.$transaction(async (tx) => {
+          await tx.users.update({
+            where: { id: user.id },
+            data: { status: "active", suspended_until: null },
+          });
+
+          if (user.role === "tutor") {
+            await tx.tutor_listings.updateMany({
+              where: { tutor_id: user.id },
+              data: { status: "active" },
+            });
+          }
+        });
+      } else {
+        const dateStr = user.suspended_until 
+          ? ` until ${user.suspended_until.toLocaleDateString()}` 
+          : "";
+        return NextResponse.json(
+          { message: `Your account is suspended${dateStr}. Please contact support.` },
+          { status: 403 },
+        );
+      }
+    } else if (user.status === "deactivated") {
+      return NextResponse.json(
+        { message: "Your account has been deactivated. Please contact support." },
+        { status: 403 },
+      );
+    }
+
     const isPasswordValid = await bcrypt.compare(password, user.password);
 
     if (!isPasswordValid) {

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
@@ -6,15 +7,41 @@ import {
   formatSessionDate,
   formatSessionTime,
 } from "@/lib/session-datetime";
+import {
+  parseSessionStatusFilter,
+  sessionStatusClassName,
+  SESSION_STATUS_FILTERS,
+} from "@/lib/session-status";
+import { SessionStatusFilter } from "@/components/SessionStatusFilter";
 
-export default async function StudentSessionsPage() {
+type PageProps = {
+  searchParams: Promise<{ status?: string }>;
+};
+
+function emptyMessage(statusFilter: ReturnType<typeof parseSessionStatusFilter>) {
+  if (statusFilter === "all") {
+    return "You have not requested any sessions yet.";
+  }
+  const label =
+    SESSION_STATUS_FILTERS.find((f) => f.value === statusFilter)?.label ??
+    statusFilter;
+  return `No ${label.toLowerCase()} sessions.`;
+}
+
+export default async function StudentSessionsPage({ searchParams }: PageProps) {
   const session = await getSession();
   if (!session || session.role !== "student") {
     redirect("/login");
   }
 
+  const { status } = await searchParams;
+  const statusFilter = parseSessionStatusFilter(status);
+
   const sessions = await prisma.tutoring_sessions.findMany({
-    where: { student_id: session.id },
+    where: {
+      student_id: session.id,
+      ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+    },
     include: {
       tutor: { select: { id: true, full_name: true } },
       listing: { select: { id: true, subject_name: true, course_code: true } },
@@ -31,8 +58,12 @@ export default async function StudentSessionsPage() {
         </p>
       </div>
 
+      <Suspense fallback={<div className="h-9" aria-hidden />}>
+        <SessionStatusFilter />
+      </Suspense>
+
       {sessions.length === 0 ? (
-        <p className="text-ink-muted">You have not requested any sessions yet.</p>
+        <p className="text-ink-muted">{emptyMessage(statusFilter)}</p>
       ) : (
         <div className="space-y-4">
           {sessions.map((s) => (
@@ -54,18 +85,9 @@ export default async function StudentSessionsPage() {
                         ` at ${formatSessionTime(s.session_time)}`}
                     </p>
                   )}
-                  <p className="text-xs capitalize text-ink-muted">
-                    Status: {s.status}
-                  </p>
                 </div>
                 <span
-                  className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${
-                    s.status === "approved" || s.status === "completed"
-                      ? "bg-green-100 text-green-800"
-                      : s.status === "cancelled"
-                        ? "bg-red-100 text-red-800"
-                        : "bg-yellow-100 text-yellow-800"
-                  }`}
+                  className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${sessionStatusClassName(s.status)}`}
                 >
                   {s.status}
                 </span>

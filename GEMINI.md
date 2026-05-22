@@ -1,412 +1,86 @@
-@AGENTS.md
-Title: Tutoroo - A Web-Based Peer-to-Peer Tutoring Platform Members: Abion, John Airo B. Beato, Alejandro D. Cadag, Rico Miguel Lorejo, Jerome Malate, Noriel Problem: Students at Bicol University currently use social media to find tutors. Features: Account registration and login, Tutor listings by subject/course, Admin dashboard for monitoring users and sessions. Tech: Next.js, Tailwind CSS, Postgress/MySQL. Method: Agile Software Development Technology base on this proposal create a md file that will describe this to claude do not add uncesessary feature, make it simple but usable
-
-
-
-```
-# Tutoroo - Project Context Document
-
-## Project Title
-Tutoroo - A Web-Based Peer-to-Peer Tutoring Platform
-
----
-
-# Project Overview
-
-Tutoroo is a simple web-based platform designed to help students at Bicol University find peer tutors without relying on social media platforms. The system provides a centralized place where students can browse tutor listings by subject or course and connect with available tutors.
-
-The platform focuses on simplicity, usability, and accessibility for students and administrators.
-
----
-
-# Problem Statement
-
-Students at Bicol University currently use social media platforms to search for tutors. This process is unorganized, difficult to monitor, and lacks a centralized system for managing tutoring services.
-
-Tutoroo aims to provide a dedicated platform where students can easily discover tutors based on subjects or courses while allowing administrators to monitor users and tutoring sessions.
-
----
-
-# Target Users
-
-## Students
-Students can:
-- Create an account
-- Log in to the platform
-- Browse tutor listings
-- Search tutors by subject or course
-- View tutor information
-
-## Tutors
-Tutors can:
-- Create an account
-- Log in to the platform
-- Create tutor listings
-- Specify subjects or courses they can teach
-
-## Administrators
-Administrators can:
-- Monitor registered users
-- Monitor tutor listings
-- Monitor tutoring sessions
-
----
-
-# Core Features
-
-## Authentication
-- User registration
-- User login
-- Secure authentication system
-
-## Tutor Listings
-- Tutors can create listings
-- Listings are categorized by subject/course
-- Students can browse available tutors
-
-## Search and Filtering
-- Search tutors by subject
-- Search tutors by course
-
-## Admin Dashboard
-- View users
-- View tutor listings
-- Monitor tutoring sessions
-
----
-
-# Technology Stack
-
-## Frontend
-- Next.js
-- Tailwind CSS
-
-## Backend
-- Next.js API routes or separate backend service
-
-## Database
-- PostgreSQL or MySQL
-
----
-
-# Development Methodology
-
-## Agile Software Development
-
-The project follows Agile Software Development practices:
-- Iterative development
-- Continuous testing
-- Frequent feedback
-- Incremental feature delivery
-
----
-
-# Suggested System Structure
-
-## Public Pages
-- Landing Page
-- Login Page
-- Registration Page
-
-## Student Pages
-- Dashboard
-- Tutor Listings
-- Tutor Profile View
-
-## Tutor Pages
-- Dashboard
-- Create/Edit Tutor Listing
-
-## Admin Pages
-- Admin Dashboard
-- User Management
-- Session Monitoring
-
----
-
-# Basic Database Entities
-
-## Users
-Stores:
-- Name
-- Email
-- Password
-- Role (Student, Tutor, Admin)
-
-## Tutor Listings
-Stores:
-- Tutor ID
-- Subject/Course
-- Description
-- Availability
-
-## Sessions
-Stores:
-- Student
-- Tutor
-- Subject
-- Schedule
-- Status
-
----
-
-# UI/UX Direction
-
-The platform should:
-- Be simple and easy to navigate
-- Use a clean modern layout
-- Be responsive for desktop and mobile devices
-- Prioritize usability over complex features
-
----
-
-# Project Goal
-
-The main goal of Tutoroo is to provide Bicol University students with a centralized and organized peer tutoring platform that improves accessibility and management of tutoring services.
-```
-
-
-
-now create a mysql databse dump and add this to the md
-
-
-
-````
-# Tutoroo - Project Context Document
-
-## Project Title
-Tutoroo - A Web-Based Peer-to-Peer Tutoring Platform
-
----
-
-# Project Overview
-
-Tutoroo is a simple web-based platform designed to help students at Bicol University find peer tutors without relying on social media platforms. The system provides a centralized place where students can browse tutor listings by subject or course and connect with available tutors.
-
-The platform focuses on simplicity, usability, and accessibility for students and administrators.
-
----
-
-# Problem Statement
-
-Students at Bicol University currently use social media platforms to search for tutors. This process is unorganized, difficult to monitor, and lacks a centralized system for managing tutoring services.
-
-Tutoroo aims to provide a dedicated platform where students can easily discover tutors based on subjects or courses while allowing administrators to monitor users and tutoring sessions.
-
----
-
-# Target Users
-
-## Students
-Students can:
-- Create an account
-- Log in to the platform
-- Browse tutor listings
-- Search tutors by subject or course
-- View tutor details
-
-## Tutors
-Tutors can:
-- Create an account
-- Log in to the platform
-- Create tutor listings
-- Specify subjects or courses they can teach
-
-## Administrators
-Administrators can:
-- Monitor registered users
-- Monitor tutor listings
-- Monitor tutoring sessions
-
----
-
-# Core Features
-
-## Authentication
-- User registration
-- User login
-- Secure authentication system
-
-## Tutor Listings
-- Tutors can create listings
-- Listings are categorized by subject/course
-- Students can browse available tutors
-
-## Search and Filtering
-- Search tutors by subject
-- Search tutors by course
-
-## Admin Dashboard
-- View users
-- View tutor listings
-- Monitor tutoring sessions
-
----
-
-# Technology Stack
-
-## Frontend
-- Next.js
-- Tailwind CSS
-
-## Backend
-- Next.js API routes or separate backend service
-
-## Database
-- MySQL
-
----
-
-# Development Methodology
-
-## Agile Software Development
-
-The project follows Agile Software Development practices:
-- Iterative development
-- Continuous testing
-- Frequent feedback
-- Incremental feature delivery
-
----
-
-# Suggested Pages
-
-## Public Pages
-- Landing Page
-- Login Page
-- Registration Page
-
-## Student Pages
-- Dashboard
-- Tutor Listings
-- Tutor Profile View
-
-## Tutor Pages
-- Dashboard
-- Create/Edit Tutor Listing
-
-## Admin Pages
-- Admin Dashboard
-- User Management
-- Session Monitoring
-
----
-
-# Database Design
-
-The system uses a simple relational database structure.
-
-## Main Tables
-- users
-- tutor_profiles
-- tutor_listings
-- tutoring_sessions
-
----
-
-# MySQL Database Dump
-mysql root password: root123
-```sql
-CREATE DATABASE tutoroo_db;
-USE tutoroo_db;
-
--- USERS TABLE
-CREATE TABLE users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    full_name VARCHAR(100) NOT NULL,
-    email VARCHAR(100) NOT NULL UNIQUE,
-    password VARCHAR(255) NOT NULL,
-    role ENUM('student', 'tutor', 'admin') NOT NULL DEFAULT 'student',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- TUTOR PROFILES TABLE
-CREATE TABLE tutor_profiles (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    user_id INT NOT NULL,
-    bio TEXT,
-    course VARCHAR(100),
-    year_level VARCHAR(50),
-    availability VARCHAR(100),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT fk_tutor_user
-    FOREIGN KEY (user_id)
-    REFERENCES users(id)
-    ON DELETE CASCADE
-);
-
--- TUTOR LISTINGS TABLE
-CREATE TABLE tutor_listings (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    tutor_id INT NOT NULL,
-    subject_name VARCHAR(100) NOT NULL,
-    course_code VARCHAR(50),
-    description TEXT,
-    rate_per_hour DECIMAL(10,2),
-    status ENUM('active', 'inactive') DEFAULT 'active',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT fk_listing_tutor
-    FOREIGN KEY (tutor_id)
-    REFERENCES users(id)
-    ON DELETE CASCADE
-);
-
--- TUTORING SESSIONS TABLE
-CREATE TABLE tutoring_sessions (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    student_id INT NOT NULL,
-    tutor_id INT NOT NULL,
-    listing_id INT NOT NULL,
-    session_date DATE,
-    session_time TIME,
-    status ENUM('pending', 'approved', 'completed', 'cancelled') DEFAULT 'pending',
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-
-    CONSTRAINT fk_session_student
-    FOREIGN KEY (student_id)
-    REFERENCES users(id)
-    ON DELETE CASCADE,
-
-    CONSTRAINT fk_session_tutor
-    FOREIGN KEY (tutor_id)
-    REFERENCES users(id)
-    ON DELETE CASCADE,
-
-    CONSTRAINT fk_session_listing
-    FOREIGN KEY (listing_id)
-    REFERENCES tutor_listings(id)
-    ON DELETE CASCADE
-);
-```
-
----
-
-# Simple System Flow
-
-1. User registers an account
-2. User logs in
-3. Tutors create tutor listings
-4. Students browse tutor listings
-5. Students request tutoring sessions
-6. Admin monitors users and sessions
-
----
-
-# UI/UX Direction
-
-The platform should:
-- Be simple and easy to navigate
-- Use a clean modern interface
-- Be responsive on desktop and mobile
-- Focus on usability instead of complex features
-
----
-
-# Project Goal
-
-The goal of Tutoroo is to provide Bicol University students with a centralized and organized peer tutoring platform that improves accessibility and management of tutoring services.
-````
-
-<iframe height="1" width="1" style="top: 0px; left: 0px; border: medium; visibility: hidden;"></iframe>
+# Gemini work flow
+- Step 1 Create a plan first do not touch any files
+- Ask permision before editing codebase
+- edit codebase
+- do not use git 
+
+# Tutoroo — AI Project Guide
+
+This document provides a high-level map of the Tutoroo codebase to help AI agents understand the architecture and locate relevant files quickly.
+
+## 🚀 Project Overview
+Tutoroo is a peer-to-peer tutoring platform for Bicol University students. It allows students to find tutors by subject/course and book tutoring sessions.
+
+## 🛠 Tech Stack
+- **Framework:** Next.js 15 (App Router)
+- **Language:** TypeScript
+- **Styling:** Tailwind CSS 4
+- **Database:** MariaDB/MySQL
+- **ORM:** Prisma
+- **Auth:** Custom JWT-based sessions (see `lib/auth.ts`)
+- **pnpm** Package manager
+## 📂 Project Structure Map
+
+### 🗺️ Routing & Pages (`app/`)
+- `app/page.tsx`: Landing page.
+- `app/login/`, `app/register/`: Auth pages.
+- `app/(app)/`: Protected routes (wrapped in layout with navigation).
+  - `admin/`: Administrator dashboard.
+  - `tutor/dashboard/`: Tutor's main view.
+  - `tutor/listings/`: Manage tutor listings.
+  - `tutors/`: Student's view to browse tutors.
+  - `student/profile/`: Student's own profile.
+  - `sessions/`: Tutoring session management for both students and tutors.
+- `app/api/`: Backend API routes (Auth, Listings, Sessions, Profiles).
+
+### 🧩 Components (`components/`)
+- `AppNav.tsx`: Main navigation bar.
+- `ListingForm.tsx`: Shared form for creating/editing tutor listings.
+- `SessionRequestForm.tsx`: Form for students to book a session.
+- `profile/`: Student and Tutor profile views and editors.
+- `tutor/`: Tutor-specific components.
+
+### 📚 Shared Logic (`lib/`)
+- `lib/prisma.ts`: Prisma client singleton.
+- `lib/auth.ts`: Session management (JWT create/parse, getSession).
+- `lib/session-status.ts`: Helpers for tutoring session statuses.
+- `lib/profile.ts`: Profile management utilities.
+
+### 🗄️ Database (`prisma/`)
+- `schema.prisma`: Source of truth for database models.
+- `seed.ts`: Seed data for development.
+
+## 🔑 Key Patterns & Conventions
+
+### 1. Authentication
+- Sessions are stored in a `session_token` cookie.
+- Use `lib/auth.ts` -> `getSession()` in Server Components/Actions.
+- API routes use `lib/api-auth.ts` (implied helper).
+
+### 2. Data Fetching
+- **Server Components:** Fetch data directly via Prisma in `page.tsx` or `layout.tsx`.
+- **Client Components:** Used for interactive forms and filters.
+- **Server Actions:** Used for mutations (check `components/` for action usage).
+
+### 3. Database Schema
+- `users`: Core user accounts (Student, Tutor, Admin).
+- `student_profiles`, `tutor_profiles`: Role-specific metadata.
+- `tutor_listings`: Subjects/courses offered by tutors.
+- `tutoring_sessions`: Bookings between students and tutors.
+
+## 🛠 Common Tasks: Where to Edit?
+
+| Task | Location |
+| :--- | :--- |
+| **Change UI Layout** | `app/layout.tsx` or `app/(app)/layout.tsx` |
+| **Add a new API endpoint** | `app/api/[resource]/route.ts` |
+| **Update Database Schema** | `prisma/schema.prisma` |
+| **Modify Navigation** | `components/AppNav.tsx` |
+| **Fix Auth Logic** | `lib/auth.ts` |
+| **Update Global Styles** | `app/globals.css` |
+
+## 🧪 Development Commands
+- `npm run dev`: Start development server.
+- `npm run db:push`: Sync Prisma schema to DB.
+- `npm run db:seed`: Seed the database.
+- `npm run lint`: Run ESLint.

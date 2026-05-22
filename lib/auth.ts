@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import crypto from "crypto";
 import type { UserRole } from "@prisma/client";
 import { SESSION_COOKIE } from "@/lib/auth-constants";
+import prisma from "@/lib/prisma";
 
 export { SESSION_COOKIE };
 
@@ -66,6 +67,51 @@ export async function setSessionCookie(user: SessionUser): Promise<void> {
 export async function clearSessionCookie(): Promise<void> {
   const cookieStore = await cookies();
   cookieStore.delete(SESSION_COOKIE);
+}
+
+export async function verifySession(): Promise<SessionUser | null> {
+  const session = await getSession();
+  if (!session) return null;
+
+  const user = await prisma.users.findUnique({
+    where: { id: session.id },
+    select: { status: true, suspended_until: true },
+  });
+
+  if (!user || user.status === "deactivated") {
+    await clearSessionCookie();
+    return null;
+  }
+
+  if (user.status === "suspended") {
+    const now = new Date();
+    if (user.suspended_until && user.suspended_until <= now) {
+      // Auto-reactivate
+      await prisma.$transaction(async (tx) => {
+        await tx.users.update({
+          where: { id: session.id },
+          data: { status: "active", suspended_until: null },
+        });
+
+        const userInfo = await tx.users.findUnique({
+          where: { id: session.id },
+          select: { role: true },
+        });
+
+        if (userInfo?.role === "tutor") {
+          await tx.tutor_listings.updateMany({
+            where: { tutor_id: session.id },
+            data: { status: "active" },
+          });
+        }
+      });
+    } else {
+      await clearSessionCookie();
+      return null;
+    }
+  }
+
+  return session;
 }
 
 export function getDashboardPath(role: UserRole): string {

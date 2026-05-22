@@ -5,6 +5,11 @@ import {
   isSessionBeforeMinBookingDay,
   SESSION_DATE_TOO_SOON_MESSAGE,
 } from "@/lib/session-datetime";
+import {
+  ACTIVE_SESSION_STATUSES,
+  DUPLICATE_BOOKING_MESSAGE,
+  parseSessionTimeForDb,
+} from "@/lib/session-booking";
 
 export async function GET() {
   const auth = await requireAuth(["student", "tutor", "admin"]);
@@ -67,6 +72,14 @@ export async function POST(request: Request) {
 
     const listing = await prisma.tutor_listings.findUnique({
       where: { id: Number(listing_id) },
+      select: {
+        id: true,
+        tutor_id: true,
+        status: true,
+        available_days: true,
+        start_time: true,
+        end_time: true,
+      },
     });
 
     if (!listing || listing.status !== "active") {
@@ -76,13 +89,69 @@ export async function POST(request: Request) {
       );
     }
 
+    // Server-side validation for available days
+    const requestedDate = new Date(session_date);
+    const dayOfWeek = requestedDate.toLocaleString("en-US", { weekday: "long" });
+    if (!listing.available_days.split(',').includes(dayOfWeek)) {
+        return NextResponse.json(
+            { message: `The tutor is not available on ${dayOfWeek}s.` },
+            { status: 400 }
+        );
+    }
+
+    // Server-side validation for time range
+    const requestedTime = parseSessionTimeForDb(String(session_time)); // This is a Date object (e.g., 1970-01-01THH:mm:00.000Z)
+
+    // Standardize listing start/end times to a common dummy date for time-only comparison
+    const standardizedListingStartTime = parseSessionTimeForDb(listing.start_time.toTimeString().substring(0, 5));
+    const standardizedListingEndTime = parseSessionTimeForDb(listing.end_time.toTimeString().substring(0, 5));
+
+    // Compare only the time parts
+    if (requestedTime < standardizedListingStartTime || requestedTime > standardizedListingEndTime) {
+        return NextResponse.json(
+            { message: `The tutor is only available between ${standardizedListingStartTime.toTimeString().substring(0, 5)} and ${standardizedListingEndTime.toTimeString().substring(0, 5)}.` },
+            { status: 400 }
+        );
+    }
+
+    // Check if the requested session_date is already booked
+    const alreadyBooked = await prisma.tutoring_sessions.findFirst({
+        where: {
+            listing_id: listing.id,
+            session_date: requestedDate,
+            status: { in: ["pending", "approved"] },
+        },
+    });
+
+    if (alreadyBooked) {
+        return NextResponse.json(
+            { message: "This date and time slot is already booked." },
+            { status: 400 }
+        );
+    }
+
+    const existingBooking = await prisma.tutoring_sessions.findFirst({
+      where: {
+        student_id: auth.session.id,
+        listing_id: listing.id,
+        status: { in: ACTIVE_SESSION_STATUSES },
+      },
+    });
+
+    if (existingBooking) {
+      return NextResponse.json(
+        { message: DUPLICATE_BOOKING_MESSAGE },
+        { status: 409 },
+      );
+    }
+
     const session = await prisma.tutoring_sessions.create({
       data: {
         student_id: auth.session.id,
         tutor_id: listing.tutor_id,
         listing_id: listing.id,
-        session_date: new Date(session_date),
-        session_time: session_time ? new Date(`1970-01-01T${session_time}`) : null,
+        session_date: requestedDate,
+        session_time: requestedTime,
         status: "pending",
       },
       include: {

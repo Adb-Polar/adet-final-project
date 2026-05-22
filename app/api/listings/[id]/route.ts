@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { requireAuth } from "@/lib/api-auth";
 import { serializeListing } from "@/lib/serialize";
+import { ListingSchema } from "@/lib/validators/listing"; // Import ListingSchema
 
 type RouteContext = { params: Promise<{ id: string }> };
 
@@ -70,17 +71,32 @@ export async function PATCH(request: Request, context: RouteContext) {
     }
 
     const body = await request.json();
+    const validation = ListingSchema.safeParse(body); // Validate body
+
+    if (!validation.success) {
+      return NextResponse.json(
+        { message: "Validation failed", errors: validation.error.flatten().fieldErrors },
+        { status: 400 },
+      );
+    }
+
+    const { subject_name, course_code, description, rate_per_hour, available_days, start_time, end_time, status } = validation.data;
+
+    const dummyDate = '1970-01-01T';
+    const formattedStartTime = start_time ? new Date(`${dummyDate}${start_time}:00Z`) : undefined;
+    const formattedEndTime = end_time ? new Date(`${dummyDate}${end_time}:00Z`) : undefined;
+
     const listing = await prisma.tutor_listings.update({
       where: { id: listingId },
       data: {
-        subject_name: body.subject_name ?? existing.subject_name,
-        course_code: body.course_code ?? existing.course_code,
-        description: body.description ?? existing.description,
-        rate_per_hour:
-          body.rate_per_hour !== undefined
-            ? body.rate_per_hour
-            : existing.rate_per_hour,
-        status: body.status ?? existing.status,
+        subject_name: subject_name ?? existing.subject_name,
+        course_code: course_code || null, // Zod ensures string or ''
+        description: description || null, // Zod ensures string or ''
+        rate_per_hour: rate_per_hour ?? existing.rate_per_hour,
+        available_days: available_days ?? existing.available_days,
+        start_time: formattedStartTime ?? existing.start_time,
+        end_time: formattedEndTime ?? existing.end_time,
+        status: status ?? existing.status,
       },
     });
 

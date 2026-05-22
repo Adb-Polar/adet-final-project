@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { LogoutButton } from "@/components/LogoutButton";
+import LogoutButton from "@/components/LogoutButton";
 import { displayValue, getInitials } from "@/lib/profile";
 
 export type ProfileFieldKey =

@@ -5,6 +5,7 @@ import { getSession } from "@/lib/auth";
 import { serializeListing } from "@/lib/serialize";
 import { SessionBookingDetails } from "@/components/SessionBookingDetails";
 import { SessionCancelButton } from "@/components/SessionCancelButton";
+import { SessionProof } from "@/components/SessionProof";
 
 type PageProps = { params: Promise<{ id: string }> };
 
@@ -22,7 +23,13 @@ export default async function SessionDetailPage({ params }: PageProps) {
     where: { id: sessionId },
     include: {
       listing: {
-        include: {
+        select: {
+          status: true,
+          subject_name: true,
+          course_code: true,
+          rate_per_hour: true,
+          description: true,
+          id: true,
           tutor: {
             select: {
               id: true,
@@ -51,6 +58,12 @@ export default async function SessionDetailPage({ params }: PageProps) {
 
       <div>
         <h1 className="display-title text-3xl">{data.subject_name}</h1>
+        {listing.status === 'suspended' && (
+          <p className="mt-1 flex items-center gap-2 text-sm font-semibold text-amber-700">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-megaphone"><path d="m3 11 18-6v11l-18 6z"/><path d="M7 5v14"/><path d="M22 11v-2"/><path d="M22 7v-2"/><path d="M22 15v-2"/></svg>
+            This listing has been suspended.
+          </p>
+        )}
         {data.course_code && (
           <p className="mt-1 text-brand">{data.course_code}</p>
         )}
@@ -105,6 +118,15 @@ export default async function SessionDetailPage({ params }: PageProps) {
         sessionTime={booking.session_time}
         status={booking.status}
       />
+
+      {(booking.status === "approved" || booking.status === "completed") && (
+        <SessionProof
+          sessionId={booking.id}
+          readOnly={true}
+          initialNotes={booking.proof_notes}
+          initialImage={booking.proof_image}
+        />
+      )}
 
       {canCancel ? (
         <section className="panel-surface p-5">

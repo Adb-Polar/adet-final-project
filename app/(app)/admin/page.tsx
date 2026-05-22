@@ -1,7 +1,8 @@
+import Link from "next/link";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { SessionStatusSelect } from "@/components/SessionStatusSelect";
+import { sessionStatusClassName } from "@/lib/session-status";
 
 export default async function AdminPage() {
   const session = await getSession();
@@ -33,7 +34,7 @@ export default async function AdminPage() {
     }),
     prisma.tutoring_sessions.findMany({
       include: {
-        student: { select: { full_name: true } },
+        student: { select: { id: true, full_name: true } },
         tutor: { select: { full_name: true } },
         listing: { select: { subject_name: true } },
       },
@@ -52,12 +53,27 @@ export default async function AdminPage() {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Users" value={stats.users} />
-        <StatCard label="Listings" value={stats.listings} />
-        <StatCard label="Sessions" value={stats.sessions} />
+        <Link href="/admin/users" className="card-surface p-5 hover:bg-brand-soft/50 transition-colors">
+          <p className="text-sm text-ink-muted">Users</p>
+          <p className="mt-1 text-3xl font-bold">{stats.users}</p>
+          <p className="mt-2 text-xs text-brand font-medium">View all users →</p>
+        </Link>
+        <Link href="/admin/listings" className="card-surface p-5 hover:bg-brand-soft/50 transition-colors">
+          <p className="text-sm text-ink-muted">Listings</p>
+          <p className="mt-1 text-3xl font-bold">{stats.listings}</p>
+          <p className="mt-2 text-xs text-brand font-medium">View all listings →</p>
+        </Link>
+        <Link href="/admin/sessions" className="card-surface p-5 hover:bg-brand-soft/50 transition-colors">
+          <p className="text-sm text-ink-muted">Sessions</p>
+          <p className="mt-1 text-3xl font-bold">{stats.sessions}</p>
+          <p className="mt-2 text-xs text-brand font-medium">View all sessions →</p>
+        </Link>
       </div>
 
-      <AdminSection title="Registered users">
+      <AdminSection
+        title="Recent users"
+        viewAllHref="/admin/users"
+      >
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -80,7 +96,10 @@ export default async function AdminPage() {
         </div>
       </AdminSection>
 
-      <AdminSection title="Tutor listings">
+      <AdminSection
+        title="Recent listings"
+        viewAllHref="/admin/listings"
+      >
         <ul className="space-y-2 text-sm">
           {listings.map((l) => (
             <li key={l.id} className="flex justify-between gap-4">
@@ -93,7 +112,10 @@ export default async function AdminPage() {
         </ul>
       </AdminSection>
 
-      <AdminSection title="Tutoring sessions">
+      <AdminSection
+        title="Recent sessions"
+        viewAllHref="/admin/sessions"
+      >
         <div className="space-y-3">
           {sessions.map((s) => (
             <div
@@ -103,10 +125,20 @@ export default async function AdminPage() {
               <div>
                 <p className="font-medium">{s.listing.subject_name}</p>
                 <p className="text-ink-muted">
-                  {s.student.full_name} → {s.tutor.full_name}
+                  <Link
+                    href={`/students/profile/${s.student.id}`}
+                    className="text-brand hover:underline"
+                  >
+                    {s.student.full_name}
+                  </Link>{" "}
+                  → {s.tutor.full_name}
                 </p>
               </div>
-              <SessionStatusSelect sessionId={s.id} currentStatus={s.status} />
+              <span
+                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium capitalize ${sessionStatusClassName(s.status)}`}
+              >
+                {s.status}
+              </span>
             </div>
           ))}
         </div>
@@ -115,25 +147,25 @@ export default async function AdminPage() {
   );
 }
 
-function StatCard({ label, value }: { label: string; value: number }) {
-  return (
-    <div className="card-surface p-5">
-      <p className="text-sm text-ink-muted">{label}</p>
-      <p className="mt-1 text-3xl font-bold">{value}</p>
-    </div>
-  );
-}
-
 function AdminSection({
   title,
   children,
+  viewAllHref,
 }: {
   title: string;
   children: React.ReactNode;
+  viewAllHref?: string;
 }) {
   return (
     <section className="space-y-3">
-      <h2 className="display-title text-xl">{title}</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="display-title text-xl">{title}</h2>
+        {viewAllHref && (
+          <Link href={viewAllHref} className="text-sm text-brand font-medium hover:underline">
+            View all
+          </Link>
+        )}
+      </div>
       <div className="panel-surface p-4">
         {children}
       </div>
